@@ -1,96 +1,92 @@
-# Catálogo Oficial de Etapas & Serviços — Grity Studio
-# Dev SaaS: precificação por horas de engenharia + mark-up divisor.
-# Consultoria: serviços baseados na Tabela Referencial ASSCON 2026 (horas técnicas, faixas fechadas e recorrência mensal),
-# todos com horas e valores editáveis dinamicamente por cliente.
+# Catálogo Oficial de Etapas & Serviços - Grity Studio
+# Dev SaaS: etapas genéricas e reutilizáveis por fase (etapas específicas de cada cliente
+# podem ser adicionadas dinamicamente na precificação com "+ Nova Etapa" e horas ajustáveis).
+# Consultoria: serviços baseados na Tabela Referencial ASSCON 2026 (horas técnicas, faixas fechadas e recorrência mensal).
 modules:
-  # ==================== FRENTE: DEV SAAS ====================
-  - code: M1
+  # ==================== FRENTE: DEV SAAS (GENÉRICO POR FASE) ====================
+  # Fase 1 · Discovery & Arquitetura
+  - code: S1
     serviceLine: dev_saas
-    name: "Cadastros Base"
-    phase: "Fase 1"
-    category: "Núcleo"
-    defaultHours: 16
-    contractDescription: "Cadastro de clientes (CNPJ/CPF), produtos com código único e variações, representantes, condições de pagamento e dados bancários/PIX fixos da empresa. Importação inicial de cadastros base via planilha."
-
-  - code: M2
-    serviceLine: dev_saas
-    name: "Pedidos de Venda + PDF"
-    phase: "Fase 1"
-    category: "Comercial"
-    defaultHours: 22
-    contractDescription: "Emissão de pedidos com cálculo automático, alerta de item repetido, parcelas calculadas, fluxo de status, duplicação de pedidos e impressão em PDF seguindo o padrão operacional da CONTRATANTE."
-
-  - code: M4
-    serviceLine: dev_saas
-    name: "Contas a Receber"
-    phase: "Fase 1"
-    category: "Financeiro"
-    defaultHours: 18
-    contractDescription: "Geração de parcelas, painel de vencimentos (hoje, semana, em atraso), baixas totais/parciais, controle específico de cheques (carteira, depositado, compensado, devolvido) e saldo devedor por cliente."
-
-  - code: M5
-    serviceLine: dev_saas
-    name: "Lembrete de Cobrança"
-    phase: "Fase 1"
-    category: "Financeiro"
+    name: "Discovery, Escopo & Prototipação UX/UI"
+    phase: "Fase 1 · Discovery & Arquitetura"
+    category: "Produto"
     defaultHours: 12
-    contractDescription: "Regras configuráveis de aviso prévio/pós-vencimento, fila diária com geração de mensagem pronta para abertura manual no WhatsApp/e-mail e registro de histórico de envios."
+    contractDescription: "Levantamento de requisitos, mapeamento dos fluxos operacionais, arquitetura de telas e protótipo navegável validado com a CONTRATANTE."
 
-  - code: M11
+  - code: S2
     serviceLine: dev_saas
-    name: "Usuários e Segurança"
-    phase: "Fase 1"
+    name: "Arquitetura, Banco de Dados & Infraestrutura"
+    phase: "Fase 1 · Discovery & Arquitetura"
+    category: "Engenharia"
+    defaultHours: 12
+    contractDescription: "Modelagem do banco de dados, configuração de ambientes (homologação e produção), controle de versão, publicação automatizada e rotina de backup diário."
+
+  # Fase 2 · Núcleo do Produto (MVP)
+  - code: S3
+    serviceLine: dev_saas
+    name: "Autenticação, Perfis & Segurança (RBAC)"
+    phase: "Fase 2 · Núcleo do Produto (MVP)"
     category: "Governança"
     defaultHours: 12
-    contractDescription: "Controle de acesso por perfis (Administrador, Representante, Financeiro, Estoque/Expedição), trilha de auditoria e rotina de backup automático diário."
+    contractDescription: "Login seguro, gestão de usuários, permissões por perfil de acesso, isolamento de dados e trilha de auditoria de ações críticas."
 
-  - code: M6
+  - code: S4
     serviceLine: dev_saas
-    name: "Estoque e Movimentações"
-    phase: "Fase 2"
-    category: "Operação"
-    defaultHours: 24
-    contractDescription: "Entradas, saídas, reservas por pedido, inventário cíclico, saldo mínimo com alertas e rastreabilidade de lotes/movimentações."
-
-  - code: M7
-    serviceLine: dev_saas
-    name: "Devoluções e Trocas"
-    phase: "Fase 2"
-    category: "Operação"
+    name: "Cadastros Base & Importação Inicial"
+    phase: "Fase 2 · Núcleo do Produto (MVP)"
+    category: "Núcleo"
     defaultHours: 14
-    contractDescription: "Registro de devoluções totais ou parciais vinculadas a pedidos, geração de crédito em conta do cliente e estorno controlado de estoque."
+    contractDescription: "Telas de cadastro e consulta das entidades principais da operação, validações, filtros e carga inicial de dados via planilha organizada."
 
-  - code: M8
+  - code: S5
     serviceLine: dev_saas
-    name: "Encomendas e Compras"
-    phase: "Fase 2"
-    category: "Operação"
-    defaultHours: 18
-    contractDescription: "Gestão de encomendas sob demanda, vínculo com fornecedores, previsão de chegada e notificação de disponibilidade para faturamento."
+    name: "Módulo Operacional Principal (Core)"
+    phase: "Fase 2 · Núcleo do Produto (MVP)"
+    category: "Core"
+    defaultHours: 24
+    contractDescription: "Implementação dos fluxos operacionais centrais do sistema, regras de negócio principais, gestão de status, cálculos automáticos e visão de acompanhamento."
 
-  - code: M9
+  - code: S6
     serviceLine: dev_saas
-    name: "Calculadora de Preços e Margens"
-    phase: "Fase 2"
-    category: "Comercial"
-    defaultHours: 16
-    contractDescription: "Formação de preço de venda com custos de importação/frete, impostos, comissões e tabelas diferenciadas por faixa ou canal."
-
-  - code: M10
-    serviceLine: dev_saas
-    name: "Relatórios Gerenciais e BI"
-    phase: "Fase 3"
+    name: "Documentos PDF, Exportações & Painel Gerencial"
+    phase: "Fase 2 · Núcleo do Produto (MVP)"
     category: "Gestão"
-    defaultHours: 20
-    contractDescription: "Painéis executivos de faturamento, inadimplência, giro de produtos, ranking de representantes e exportação estruturada em Excel/CSV."
+    defaultHours: 12
+    contractDescription: "Emissão de documentos em PDF com identidade visual da CONTRATANTE, exportação em Excel/CSV e painel executivo com indicadores-chave."
 
-  - code: M12
+  # Fase 3 · Integrações & Expansão
+  - code: S7
+    serviceLine: dev_saas
+    name: "Notificações & Mensageria (E-mail / WhatsApp)"
+    phase: "Fase 3 · Integrações & Expansão"
+    category: "Automação"
+    defaultHours: 10
+    contractDescription: "Réguas configuráveis de alertas e lembretes, fila de envios operacionais e registro de histórico de comunicações por e-mail ou WhatsApp."
+
+  - code: S8
     serviceLine: dev_saas
     name: "Integrações API / ERP / Webhooks"
-    phase: "Fase 3"
+    phase: "Fase 3 · Integrações & Expansão"
     category: "Integrações"
-    defaultHours: 28
-    contractDescription: "Conectores autenticados com ERP externo, webhooks de eventos críticos, fila de reprocessamento e monitoramento de falhas de sincronização."
+    defaultHours: 20
+    contractDescription: "Conectores autenticados com sistemas externos (ERP, gateways ou APIs de terceiros), webhooks de eventos críticos e monitoramento de sincronização."
+
+  - code: S9
+    serviceLine: dev_saas
+    name: "Módulo Financeiro / Cobrança & Parcelas"
+    phase: "Fase 3 · Integrações & Expansão"
+    category: "Financeiro"
+    defaultHours: 16
+    contractDescription: "Controle financeiro gerencial de contas a receber/pagar, parcelas, painel de vencimentos, baixas totais/parciais e saldo por cliente."
+
+  # Fase 4 · Qualidade & Go-Live
+  - code: S10
+    serviceLine: dev_saas
+    name: "Testes, Homologação & Go-Live"
+    phase: "Fase 4 · Qualidade & Go-Live"
+    category: "Entrega"
+    defaultHours: 10
+    contractDescription: "Testes funcionais ponta a ponta, ajustes de homologação, publicação em produção com certificado HTTPS/domínio e treinamento remoto inicial da equipe."
 
   # ==================== FRENTE: CONSULTORIA (TABELA ASSCON 2026) ====================
   # 1. Consultoria Tributária
@@ -146,7 +142,7 @@ modules:
 
   - code: CT4
     serviceLine: consultoria
-    name: "Apuração Assistida IBS/CBS – Ano Piloto 2026"
+    name: "Apuração Assistida IBS/CBS - Ano Piloto 2026"
     phase: "1. Consultoria Tributária"
     category: "Reforma Tributária"
     defaultHours: 4
@@ -195,22 +191,22 @@ modules:
     defaultHours: 18
     pricingMode: fixed_table
     defaultUnitPrice: 5000
-    referenceRange: "ASSCON 2026 · ≤200: R$ 1,2k–2,5k | 200–1k: R$ 3k–7k | +1k: R$ 8k–20k"
+    referenceRange: "ASSCON 2026 · ≤200: R$ 1,2k-2,5k | 200-1k: R$ 3k-7k | +1k: R$ 8k-20k"
     tiers:
-      - label: "Até 200 itens (R$ 1.200–2.500)"
+      - label: "Até 200 itens (R$ 1.200-2.500)"
         unitPrice: 1850
         suggestedHours: 8
-      - label: "200 a 1.000 itens (R$ 3.000–7.000)"
+      - label: "200 a 1.000 itens (R$ 3.000-7.000)"
         unitPrice: 5000
         suggestedHours: 18
-      - label: "Acima de 1.000 itens (R$ 8.000–20.000)"
+      - label: "Acima de 1.000 itens (R$ 8.000-20.000)"
         unitPrice: 14000
         suggestedHours: 40
     contractDescription: "Revisão completa de NCM, CFOP, CST, CNAE e serviços, parametrização de itens no ERP, correção de regras fiscais e testes/validações para IBS/CBS."
 
   - code: CP2
     serviceLine: consultoria
-    name: "Classificação de Produtos – NCM"
+    name: "Classificação de Produtos - NCM"
     phase: "2. Revisão de Cadastro de Produtos"
     category: "Serviços Adicionais"
     defaultHours: 2
@@ -255,15 +251,15 @@ modules:
     defaultHours: 12
     pricingMode: fixed_table
     defaultUnitPrice: 2500
-    referenceRange: "ASSCON 2026 · Básico: R$ 1,5k–3,5k | Interm: R$ 4k–8k | Avançado: R$ 10k–25k"
+    referenceRange: "ASSCON 2026 · Básico: R$ 1,5k-3,5k | Interm: R$ 4k-8k | Avançado: R$ 10k-25k"
     tiers:
-      - label: "Básico (R$ 1.500–3.500)"
+      - label: "Básico (R$ 1.500-3.500)"
         unitPrice: 2500
         suggestedHours: 10
-      - label: "Intermediário (R$ 4.000–8.000)"
+      - label: "Intermediário (R$ 4.000-8.000)"
         unitPrice: 6000
         suggestedHours: 22
-      - label: "Avançado (R$ 10.000–25.000)"
+      - label: "Avançado (R$ 10.000-25.000)"
         unitPrice: 17500
         suggestedHours: 50
     contractDescription: "Configuração do ERP para IBS/CBS, split payment e NFS-e Nacional, ajustes de leiautes, testes técnicos, treinamento das equipes e manual operacional."
@@ -288,15 +284,15 @@ modules:
     defaultHours: 10
     pricingMode: fixed_table
     defaultUnitPrice: 2250
-    referenceRange: "ASSCON 2026 · Peq: R$ 600–1,2k | Méd: R$ 1,5k–3k | Grd: R$ 4k–8k"
+    referenceRange: "ASSCON 2026 · Peq: R$ 600-1,2k | Méd: R$ 1,5k-3k | Grd: R$ 4k-8k"
     tiers:
-      - label: "Pequenas empresas (R$ 600–1.200)"
+      - label: "Pequenas empresas (R$ 600-1.200)"
         unitPrice: 900
         suggestedHours: 4
-      - label: "Médias empresas (R$ 1.500–3.000)"
+      - label: "Médias empresas (R$ 1.500-3.000)"
         unitPrice: 2250
         suggestedHours: 10
-      - label: "Grandes empresas (R$ 4.000–8.000)"
+      - label: "Grandes empresas (R$ 4.000-8.000)"
         unitPrice: 6000
         suggestedHours: 22
     contractDescription: "Análise do impacto da alíquota de referência (~26,5%) na margem, fluxo de caixa, riscos e oportunidades, incluindo estudo de créditos de transição (imobilizado e estoques)."

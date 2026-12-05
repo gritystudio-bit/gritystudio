@@ -16,14 +16,20 @@ import { buildScopeItemsFromCodes, calculatePricing } from './domain/pricing';
 import { generateDocumentCode } from './domain/formatters';
 import { supabase } from './lib/supabase';
 import {
+  deleteClient,
+  deleteContract,
+  deleteProposal,
+  deleteSegment,
   fetchClients,
   fetchCompanySettings,
   fetchContracts,
   fetchProposals,
   fetchRecentAuditLogs,
+  fetchSegments,
   saveClient,
   saveContract,
   saveProposal,
+  saveSegment,
   updateCompanySettings,
   type SaveContractInput,
   type UpsertClientInput,
@@ -43,6 +49,7 @@ import type {
   CompanySettings,
   ContractRecord,
   ProposalRecord,
+  SegmentRecord,
   ServiceLine,
   UserAccountStatus,
   UserInvitationRecord,
@@ -146,6 +153,7 @@ export function App() {
   const [currentUser, setCurrentUser] = useState<UserProfileRecord | null>(null);
   const [company, setCompany] = useState<CompanySettings | null>(null);
   const [clients, setClients] = useState<ClientRecord[]>([]);
+  const [segments, setSegments] = useState<SegmentRecord[]>([]);
   const [proposals, setProposals] = useState<ProposalRecord[]>([]);
   const [contracts, setContracts] = useState<ContractRecord[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
@@ -173,10 +181,23 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (
-      window.location.hash.includes('type=invite') ||
-      window.location.hash.includes('type=recovery')
-    ) {
+    const searchParams = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const authError =
+      searchParams.get('error_description') || hashParams.get('error_description');
+    if (authError) {
+      notify(`Link de acesso inválido ou expirado: ${authError}`);
+      window.history.replaceState({}, document.title, '/');
+    }
+
+    const isInviteOrRecovery =
+      searchParams.get('invite') === '1' ||
+      searchParams.get('type') === 'invite' ||
+      searchParams.get('type') === 'recovery' ||
+      hashParams.get('type') === 'invite' ||
+      hashParams.get('type') === 'recovery';
+
+    if (isInviteOrRecovery) {
       setNeedsPasswordSetup(true);
     }
 
@@ -199,7 +220,7 @@ export function App() {
       mounted = false;
       subscription.subscription.unsubscribe();
     };
-  }, []);
+  }, [notify]);
 
   const loadWorkspaceData = useCallback(async (userId: string) => {
     setLoadingData(true);
@@ -213,16 +234,19 @@ export function App() {
         return;
       }
 
-      const [companyData, clientsData, proposalsData, contractsData, logsData] = await Promise.all([
-        fetchCompanySettings(),
-        fetchClients(),
-        fetchProposals(),
-        fetchContracts(),
-        fetchRecentAuditLogs(25),
-      ]);
+      const [companyData, clientsData, segmentsData, proposalsData, contractsData, logsData] =
+        await Promise.all([
+          fetchCompanySettings(),
+          fetchClients(),
+          fetchSegments(),
+          fetchProposals(),
+          fetchContracts(),
+          fetchRecentAuditLogs(25),
+        ]);
 
       setCompany(companyData);
       setClients(clientsData);
+      setSegments(segmentsData);
       setProposals(proposalsData);
       setContracts(contractsData);
       setAuditLogs(logsData);
@@ -286,12 +310,13 @@ export function App() {
 
   function handleStartServiceLine(serviceLine: ServiceLine) {
     const firstClient = clients[0];
+    const fallbackSeg =
+      segments[0]?.name ?? brandConfig.segments[0] ?? 'Comércio e varejo';
     setDraft(
       createDefaultDraft(
         serviceLine,
         firstClient?.id ?? '',
-        firstClient?.segment ??
-          (serviceLine === 'consultoria' ? 'Financeiro' : brandConfig.segments[0] ?? 'Gestão e negócios'),
+        firstClient?.segment || fallbackSeg,
       ),
     );
     setChoosingServiceLine(false);
@@ -316,7 +341,7 @@ export function App() {
       if (error) throw error;
       setNeedsPasswordSetup(false);
       setNewPassword('');
-      window.history.replaceState({}, document.title, window.location.pathname);
+      window.history.replaceState({}, document.title, '/');
       notify('Senha definida com sucesso! Bem-vindo à Grity Studio.');
     } catch (err) {
       notify(err instanceof Error ? err.message : 'Erro ao definir senha.');
@@ -486,6 +511,80 @@ export function App() {
       notify(err instanceof Error ? err.message : 'Erro ao atualizar permissões.');
     } finally {
       setSavingMemberId(null);
+    }
+  }
+
+  async function handleSaveSegment(input: {
+    id?: string;
+    name: string;
+    description: string;
+  }): Promise<SegmentRecord | null> {
+    try {
+      const saved = await saveSegment(input);
+      setSegments((prev) => {
+        const exists = prev.some((s) => s.id === saved.id);
+        return exists ? prev.map((s) => (s.id === saved.id ? saved : s)) : [...prev, saved];
+      });
+      setAuditLogs(await fetchRecentAuditLogs(25));
+      notify(`Segmento "${saved.name}" salvo!`);
+      return saved;
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Erro ao salvar segmento.');
+      return null;
+    }
+  }
+
+  async function handleDeleteSegment(id: string, name: string): Promise<void> {
+    try {
+      await deleteSegment(id, name);
+      setSegments((prev) => prev.filter((s) => s.id !== id));
+      setAuditLogs(await fetchRecentAuditLogs(25));
+      notify(`Segmento "${name}" excluído.`);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Erro ao excluir segmento.');
+    }
+  }
+
+  async function handleDeleteClient(id: string, name: string): Promise<boolean> {
+    try {
+      await deleteClient(id, name);
+      setClients((prev) => prev.filter((c) => c.id !== id));
+      setAuditLogs(await fetchRecentAuditLogs(25));
+      notify(`Cliente "${name}" excluído.`);
+      return true;
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Erro ao excluir cliente.');
+      return false;
+    }
+  }
+
+  async function handleDeleteProposal(id: string, code: string): Promise<void> {
+    try {
+      await deleteProposal(id, code);
+      const next = proposals.filter((p) => p.id !== id);
+      setProposals(next);
+      if (next[0]) {
+        setDraft(proposalToDraft(next[0]));
+      } else {
+        setChoosingServiceLine(true);
+      }
+      setAuditLogs(await fetchRecentAuditLogs(25));
+      notify(`Proposta ${code} excluída.`);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Erro ao excluir proposta.');
+    }
+  }
+
+  async function handleDeleteContract(id: string, code: string): Promise<boolean> {
+    try {
+      await deleteContract(id, code);
+      setContracts((prev) => prev.filter((c) => c.id !== id));
+      setAuditLogs(await fetchRecentAuditLogs(25));
+      notify(`Contrato ${code} excluído.`);
+      return true;
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Erro ao excluir contrato.');
+      return false;
     }
   }
 
@@ -727,6 +826,7 @@ export function App() {
               ) : (
                 <PricingWorkspace
                   clients={clients}
+                  segments={segments}
                   proposals={proposals}
                   draft={draft}
                   breakdown={breakdown}
@@ -738,6 +838,8 @@ export function App() {
                   onSaveProposal={async () => {
                     await handleSaveProposal();
                   }}
+                  onDeleteProposal={handleDeleteProposal}
+                  onCreateSegment={handleSaveSegment}
                   onOpenProposalView={() => setActiveTab('proposal')}
                   onOpenContractView={() => setActiveTab('contract')}
                   onOpenClientsTab={() => setActiveTab('clients')}
@@ -767,6 +869,7 @@ export function App() {
                 contracts={contracts}
                 saving={savingContract}
                 onSaveContract={handleSaveContract}
+                onDeleteContract={handleDeleteContract}
                 onEnsureProposalSaved={handleSaveProposal}
               />
             )}
@@ -774,9 +877,12 @@ export function App() {
             {activeTab === 'clients' && (
               <ClientsCompanyWorkspace
                 clients={clients}
+                segments={segments}
                 isAdmin={currentUser.role === 'admin'}
                 savingClient={savingClient}
                 onSaveClient={handleSaveClient}
+                onDeleteClient={handleDeleteClient}
+                onCreateSegment={handleSaveSegment}
               />
             )}
 
@@ -785,6 +891,7 @@ export function App() {
                 currentUser={currentUser}
                 company={company}
                 clients={clients}
+                segments={segments}
                 teamMembers={teamMembers}
                 invitations={invitations}
                 auditLogs={auditLogs}
@@ -795,6 +902,8 @@ export function App() {
                 onSendInvite={handleSendInvite}
                 onUpdateMember={handleUpdateMember}
                 onRevokeInvitation={handleRevokeInvitation}
+                onSaveSegment={handleSaveSegment}
+                onDeleteSegment={handleDeleteSegment}
               />
             )}
           </>

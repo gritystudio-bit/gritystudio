@@ -158,6 +158,16 @@ export interface UserInvitationRecord {
   created_at: string;
 }
 
+export interface SegmentRecord {
+  id: string;
+  name: string;
+  description: string;
+  is_active: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface AuditLogRecord {
   id: string;
   entity_type:
@@ -166,9 +176,10 @@ export interface AuditLogRecord {
     | 'proposal'
     | 'contract'
     | 'user_profile'
-    | 'user_invitation';
+    | 'user_invitation'
+    | 'segment';
   entity_id: string;
-  action: 'create' | 'update' | 'status_change' | 'archive';
+  action: 'create' | 'update' | 'delete' | 'status_change' | 'archive';
   summary: string;
   actor_email: string;
   created_at: string;

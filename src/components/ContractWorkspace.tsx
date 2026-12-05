@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FileCheck2, Printer, RefreshCw, Save, Edit3, Check } from 'lucide-react';
+import { FileCheck2, Printer, RefreshCw, Save, Edit3, Check, Trash2 } from 'lucide-react';
 import { getServiceLineMeta, pricingConfig } from '../config/loader';
 import {
   buildScopeSummaryFromModules,
@@ -41,6 +41,7 @@ interface ContractWorkspaceProps {
     rendered_clauses: RenderedClause[];
     custom_notes: string;
   }) => Promise<ContractRecord | null>;
+  onDeleteContract: (id: string, code: string) => Promise<boolean>;
   onEnsureProposalSaved: () => Promise<string | null>;
 }
 
@@ -52,6 +53,7 @@ export function ContractWorkspace({
   contracts,
   saving,
   onSaveContract,
+  onDeleteContract,
   onEnsureProposalSaved,
 }: ContractWorkspaceProps) {
   const serviceMeta = getServiceLineMeta(proposalDraft.service_line);
@@ -236,7 +238,7 @@ export function ContractWorkspace({
             </div>
             <h1 className="text-lg font-display font-extrabold text-[#171717] mt-0.5 flex items-center gap-2">
               <FileCheck2 className="w-5 h-5 text-[#FF7A00]" />
-              Contrato Comercial — {client.name}
+              Contrato Comercial - {client.name}
             </h1>
             <div className="flex flex-wrap gap-2 mt-2">
               <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#101010] text-white">
@@ -293,6 +295,24 @@ export function ContractWorkspace({
               <Save className="w-3.5 h-3.5" />
               {saving ? 'Salvando...' : activeContractId ? 'Atualizar Contrato' : 'Salvar Contrato'}
             </button>
+            {activeContractId && (
+              <button
+                type="button"
+                onClick={async () => {
+                  if (window.confirm(`Deseja excluir o contrato ${code}?`)) {
+                    const deleted = await onDeleteContract(activeContractId, code);
+                    if (deleted) {
+                      setActiveContractId(undefined);
+                      setCode(generateDocumentCode('CTR'));
+                    }
+                  }
+                }}
+                className="px-3 py-2 rounded-xl border border-red-200 text-red-700 hover:bg-red-50 text-xs font-display font-bold flex items-center gap-1.5 cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Excluir
+              </button>
+            )}
             <button
               type="button"
               onClick={() => window.print()}
@@ -476,30 +496,63 @@ export function ContractWorkspace({
         </div>
       </section>
 
-      {/* DOCUMENTO DO CONTRATO (PDF A4 BRANDBOOK GRITY) */}
-      <article className="print-sheet max-w-4xl mx-auto bg-white border border-[#DEDEDB] rounded-[22px] p-8 md:p-12 shadow-md">
-        <header className="flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b-2 border-[#171717]">
-          <BrandLogo variant="light" className="h-11 w-auto" />
+      {/* DOCUMENTO DO CONTRATO (PDF A4 - PADRÃO ABNT NBR 14724 + TIMBRE E RUBRICAS POR PÁGINA) */}
+      <article className="print-sheet print-contract-page max-w-4xl mx-auto bg-white border border-[#DEDEDB] rounded-[22px] p-8 md:p-10 shadow-md">
+        <table className="print-frame">
+          <thead className="print-running-header">
+            <tr>
+              <td className="print-margin-top">
+                <div className="flex justify-between items-center text-[7.5pt] text-[#6E6E6E] border-b border-[#DEDEDB] pb-1.5">
+                  <span className="font-display font-extrabold tracking-wider text-[#171717]">
+                    {company.trade_name.toUpperCase()}{' '}
+                    <span className="text-[#FF7A00]">·</span> CONTRATO {code}
+                  </span>
+                  <span>
+                    {client.name} · Ref. {proposalDraft.code}
+                  </span>
+                </div>
+              </td>
+            </tr>
+          </thead>
+
+          <tfoot className="print-running-footer">
+            <tr>
+              <td className="print-margin-bottom">
+                <div className="flex justify-between items-center text-[7.5pt] text-[#6E6E6E] border-t border-[#DEDEDB] pt-1.5">
+                  <span>
+                    {company.trade_name} - Instrumento Particular · Documento Confidencial
+                  </span>
+                  <span>Rubricas: Contratante ___________ · Contratada ___________</span>
+                </div>
+              </td>
+            </tr>
+          </tfoot>
+
+          <tbody className="print-frame-body">
+            <tr>
+              <td className="print-content-cell">
+        <header className="flex items-center justify-between gap-4 pb-3.5 mb-5 print:pb-3 print:mb-4 border-b-2 border-[#171717] break-inside-avoid">
+          <BrandLogo variant="light" className="h-10 print:h-9 w-auto" />
           <div className="text-right">
-            <div className="text-[10px] font-display font-extrabold uppercase tracking-[1.8px] text-[#FF7A00]">
+            <div className="text-[10px] print:text-[8.5pt] font-display font-extrabold uppercase tracking-[1.6px] text-[#FF7A00]">
               Instrumento Particular · {code}
             </div>
-            <div className="text-xs text-[#6E6E6E] mt-0.5">
+            <div className="text-[11px] print:text-[8.5pt] text-[#6E6E6E] mt-0.5">
               Ref. Proposta {proposalDraft.code} · {formatDateLongPtBR(contractDate)}
             </div>
           </div>
         </header>
 
-        <div className="text-center mb-6">
-          <h2 className="text-lg md:text-xl font-display font-extrabold uppercase tracking-tight text-[#171717]">
+        <div className="text-center mb-5 print:mb-4 break-inside-avoid">
+          <h2 className="text-base md:text-lg print:text-[12pt] font-display font-extrabold uppercase tracking-tight text-[#171717]">
             {isConsultoria
-              ? 'Contrato de Prestação de Serviços de Consultoria Financeira, Tributária e de Gestão'
+              ? 'Contrato de Prestação de Serviços de Consultoria Tributária, Cadastro de Produtos e Gestão'
               : 'Contrato de Desenvolvimento Sob Medida, Implantação e Licenciamento SaaS'}
           </h2>
-          <p className="text-xs text-[#6E6E6E] mt-1">{proposalDraft.title}</p>
+          <p className="text-xs print:text-[9.5pt] text-[#6E6E6E] mt-1">{proposalDraft.title}</p>
         </div>
 
-        <section className="rounded-xl bg-[#F7F7F5] border border-[#DEDEDB] border-l-4 border-l-[#FF7A00] p-4 mb-6 text-xs leading-relaxed space-y-2.5 text-justify">
+        <section className="rounded-xl bg-[#F7F7F5] border border-[#DEDEDB] border-l-4 border-l-[#FF7A00] p-3.5 mb-4 text-xs print:text-[9.5pt] leading-relaxed space-y-2 text-justify break-inside-avoid">
           <p>
             <strong>CONTRATANTE:</strong>{' '}
             <span className="font-semibold text-[#171717]">{client.legal_name || client.name}</span>,
@@ -535,49 +588,57 @@ export function ContractWorkspace({
           </p>
         </section>
 
-        <p className="text-xs leading-relaxed text-justify mb-5 text-[#222]">
+        <p className="text-xs print:text-[10pt] leading-relaxed text-justify mb-4 text-[#171717]">
           As partes acima qualificadas celebram o presente instrumento particular, que se regerá
           pelas cláusulas e condições a seguir estipuladas:
         </p>
 
-        <div className="space-y-5">
+        <div className="space-y-4 print:space-y-3">
           {clauses.map((clause) => (
-            <section key={clause.key} className="space-y-2.5">
-              <h3 className="text-xs font-display font-extrabold uppercase tracking-wider text-[#171717] border-b border-[#DEDEDB] pb-1.5 flex items-center gap-2">
+            <section key={clause.key} className="space-y-2 print:space-y-1.5">
+              <h3 className="print-heading text-xs print:text-[10pt] font-display font-extrabold uppercase tracking-wider text-[#171717] border-b border-[#DEDEDB] pb-1 flex items-center gap-2">
                 <span className="text-[#FF7A00]">{clause.number}</span>
-                <span>— {clause.title}</span>
+                <span>- {clause.title}</span>
               </h3>
 
               {clause.includeModulesTable && breakdown.scopeItems.length > 0 && (
-                <div className="overflow-x-auto my-2 break-inside-avoid">
-                  <table className="w-full text-xs border-collapse">
+                <div className="my-2">
+                  <table className="print-table w-full text-[11px] print:text-[8.5pt] border-collapse table-fixed">
                     <thead>
-                      <tr className="bg-[#F7F7F5] text-left">
-                        <th className="p-2 border border-[#DEDEDB] font-display font-bold">
+                      <tr className="bg-[#101010] text-white text-left">
+                        <th className="px-2 py-1.5 border border-[#101010] font-display font-bold w-[24%]">
                           Etapa / Módulo
                         </th>
-                        <th className="p-2 border border-[#DEDEDB] font-display font-bold">Fase</th>
-                        <th className="p-2 border border-[#DEDEDB] font-display font-bold text-right">
+                        <th className="px-2 py-1.5 border border-[#101010] font-display font-bold w-[15%]">
+                          Fase
+                        </th>
+                        <th className="px-2 py-1.5 border border-[#101010] font-display font-bold text-right w-[9%]">
                           Esforço
                         </th>
-                        <th className="p-2 border border-[#DEDEDB] font-display font-bold">
+                        <th className="px-2 py-1.5 border border-[#101010] font-display font-bold w-[52%]">
                           Principais Entregas
                         </th>
                       </tr>
                     </thead>
                     <tbody>
                       {breakdown.scopeItems.map((item, idx) => (
-                        <tr key={item.id}>
-                          <td className="p-2 border border-[#DEDEDB] font-semibold whitespace-nowrap">
-                            {String(idx + 1).padStart(2, '0')}. {item.code} — {item.name}
+                        <tr
+                          key={item.id}
+                          className={idx % 2 === 1 ? 'bg-[#F7F7F5]/60' : 'bg-white'}
+                        >
+                          <td className="px-2 py-1.5 border border-[#DEDEDB] font-semibold text-[#171717] align-top">
+                            <span className="text-[#FF7A00] font-bold mr-1">
+                              {String(idx + 1).padStart(2, '0')}.
+                            </span>
+                            {item.code} - {item.name}
                           </td>
-                          <td className="p-2 border border-[#DEDEDB] whitespace-nowrap text-[#6E6E6E]">
+                          <td className="px-2 py-1.5 border border-[#DEDEDB] text-[#6E6E6E] align-top">
                             {item.phase}
                           </td>
-                          <td className="p-2 border border-[#DEDEDB] whitespace-nowrap text-right font-semibold tabular-nums">
+                          <td className="px-2 py-1.5 border border-[#DEDEDB] text-right font-semibold tabular-nums align-top">
                             {item.hours}h
                           </td>
-                          <td className="p-2 border border-[#DEDEDB] leading-relaxed">
+                          <td className="px-2 py-1.5 border border-[#DEDEDB] text-justify leading-snug align-top">
                             {item.description}
                           </td>
                         </tr>
@@ -599,7 +660,7 @@ export function ContractWorkspace({
                 ) : (
                   <p
                     key={`${clause.key}-${pIdx}`}
-                    className="text-xs leading-relaxed text-justify text-[#222]"
+                    className="text-xs print:text-[10pt] leading-relaxed print:leading-[1.42] text-justify text-[#171717]"
                   >
                     {paragraph}
                   </p>
@@ -609,49 +670,60 @@ export function ContractWorkspace({
           ))}
         </div>
 
-        <p className="text-xs leading-relaxed text-justify mt-7 text-[#222]">
-          E, por estarem justas e contratadas, as partes assinam o presente instrumento em 2 (duas)
-          vias de igual teor e forma (ou por assinatura eletrônica com validade jurídica), na
-          presença das testemunhas abaixo.
-        </p>
+        {/* Fechamento e Assinaturas agrupados para evitar folha órfã */}
+        <div className="break-inside-avoid mt-6 print:mt-5">
+          <p className="text-xs print:text-[10pt] leading-relaxed text-justify text-[#171717]">
+            E, por estarem justas e contratadas, as partes assinam o presente instrumento em 2
+            (duas) vias de igual teor e forma (ou por assinatura eletrônica com validade jurídica),
+            na presença das testemunhas abaixo.
+          </p>
 
-        <p className="text-xs text-right font-semibold mt-4 text-[#171717]">
-          {foro || '[CIDADE/UF]'}, {formatDateLongPtBR(contractDate)}.
-        </p>
+          <p className="text-xs print:text-[10pt] text-right font-semibold mt-3 text-[#171717]">
+            {foro || '[CIDADE/UF]'}, {formatDateLongPtBR(contractDate)}.
+          </p>
 
-        <div className="grid grid-cols-2 gap-10 mt-12 break-inside-avoid text-center text-xs">
-          <div>
-            <div className="border-t border-[#171717] pt-2 font-bold">
-              {client.legal_name || client.name}
+          <div className="grid grid-cols-2 gap-8 mt-9 print:mt-8 text-center text-xs print:text-[9pt]">
+            <div>
+              <div className="border-t border-[#171717] pt-1.5 font-bold">
+                {client.legal_name || client.name}
+              </div>
+              <div className="text-[#FF7A00] font-display font-bold text-[10px] uppercase tracking-wider">
+                Contratante
+              </div>
+              <div className="text-[10.5px] text-[#6E6E6E]">CNPJ: {client.document || '-'}</div>
             </div>
-            <div className="text-[#6E6E6E]">CONTRATANTE</div>
-            <div className="text-[11px] text-[#6E6E6E]">CNPJ: {client.document || '—'}</div>
+            <div>
+              <div className="border-t border-[#171717] pt-1.5 font-bold">
+                {company.legal_name || company.trade_name}
+              </div>
+              <div className="text-[#FF7A00] font-display font-bold text-[10px] uppercase tracking-wider">
+                Contratada
+              </div>
+              <div className="text-[10.5px] text-[#6E6E6E]">CNPJ: {company.document || '-'}</div>
+            </div>
           </div>
-          <div>
-            <div className="border-t border-[#171717] pt-2 font-bold">
-              {company.legal_name || company.trade_name}
+
+          <div className="grid grid-cols-2 gap-8 mt-7 print:mt-6 text-center text-[11px] print:text-[8.5pt] text-[#6E6E6E]">
+            <div>
+              <div className="border-t border-[#DEDEDB] pt-1.5 font-semibold text-[#171717]">
+                Testemunha 1
+              </div>
+              <div>Nome: ____________________________</div>
+              <div>CPF: _____________________________</div>
             </div>
-            <div className="text-[#6E6E6E]">CONTRATADA</div>
-            <div className="text-[11px] text-[#6E6E6E]">CNPJ: {company.document || '—'}</div>
+            <div>
+              <div className="border-t border-[#DEDEDB] pt-1.5 font-semibold text-[#171717]">
+                Testemunha 2
+              </div>
+              <div>Nome: ____________________________</div>
+              <div>CPF: _____________________________</div>
+            </div>
           </div>
         </div>
-
-        <div className="grid grid-cols-2 gap-10 mt-10 break-inside-avoid text-center text-xs text-[#6E6E6E]">
-          <div>
-            <div className="border-t border-[#DEDEDB] pt-2 font-semibold text-[#171717]">
-              Testemunha 1
-            </div>
-            <div>Nome: ______________________________</div>
-            <div>CPF: _______________________________</div>
-          </div>
-          <div>
-            <div className="border-t border-[#DEDEDB] pt-2 font-semibold text-[#171717]">
-              Testemunha 2
-            </div>
-            <div>Nome: ______________________________</div>
-            <div>CPF: _______________________________</div>
-          </div>
-        </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </article>
     </div>
   );

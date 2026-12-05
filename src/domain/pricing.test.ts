@@ -43,6 +43,8 @@ describe('YAML configuration loader', () => {
 
     const consultoriaModules = catalogModules.filter((m) => m.serviceLine === 'consultoria');
     expect(consultoriaModules.length).toBe(13);
+    expect(pricingConfig.serviceDefaults.dev_saas.defaultModuleCodes).toEqual([]);
+    expect(pricingConfig.serviceDefaults.consultoria.defaultModuleCodes).toEqual([]);
     expect(consultoriaModules.some((m) => m.code === 'CP1')).toBe(true);
     expect(consultoriaModules.some((m) => m.name.toLowerCase().includes('dre'))).toBe(false);
     expect(clausesConfig.clauses.length).toBe(10);
@@ -50,8 +52,8 @@ describe('YAML configuration loader', () => {
 });
 
 describe('Pricing Engine (Dynamic Scope Hours + ASSCON 2026)', () => {
-  it('calculates Unica Import Fase 1 accurately and reflects dynamic hour reduction', () => {
-    const items = buildScopeItemsFromCodes(['M1', 'M2', 'M4', 'M5', 'M11']);
+  it('calculates generic Dev SaaS MVP accurately and reflects dynamic hour reduction', () => {
+    const items = buildScopeItemsFromCodes(['S1', 'S2', 'S3', 'S4', 'S5', 'S10']);
     const baseline = calculatePricing({
       serviceLine: 'dev_saas',
       scopeItems: items,
@@ -69,13 +71,13 @@ describe('Pricing Engine (Dynamic Scope Hours + ASSCON 2026)', () => {
       profitMargin: 25.0,
     });
 
-    expect(baseline.totalDevHours).toBe(80);
-    expect(baseline.finalSetupPrice).toBe(16000);
+    expect(baseline.totalDevHours).toBe(84);
+    expect(baseline.finalSetupPrice).toBe(16800);
     expect(baseline.monthlyPrice).toBeCloseTo(913.04, 2);
 
-    // Redução dinâmica em M1 Cadastros Base (16h -> 8h)
+    // Redução dinâmica em S4 Cadastros Base (14h -> 6h por base já organizada)
     const adjustedItems = items.map((item) =>
-      item.code === 'M1' ? { ...item, hours: 8 } : item,
+      item.code === 'S4' ? { ...item, hours: 6 } : item,
     );
     const adjusted = calculatePricing({
       serviceLine: 'dev_saas',
@@ -94,9 +96,9 @@ describe('Pricing Engine (Dynamic Scope Hours + ASSCON 2026)', () => {
       profitMargin: 25.0,
     });
 
-    expect(adjusted.totalDevHours).toBe(72);
+    expect(adjusted.totalDevHours).toBe(76);
     expect(adjusted.hoursDeltaVsDefault).toBe(-8);
-    expect(adjusted.finalSetupPrice).toBe(14400);
+    expect(adjusted.finalSetupPrice).toBe(15200);
   });
 
   it('prices Consultoria using ASSCON 2026 hourly, fixed tier and monthly services', () => {

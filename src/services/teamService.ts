@@ -126,7 +126,7 @@ export async function sendMemberInvite(input: SendInviteInput): Promise<SendInvi
       fullName: input.fullName.trim(),
       role: input.role,
       clientIds: input.role === 'admin' ? [] : input.clientIds,
-      redirectTo: window.location.origin,
+      redirectTo: `${window.location.origin}/?invite=1`,
     },
   });
 

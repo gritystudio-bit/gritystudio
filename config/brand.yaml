@@ -1,4 +1,4 @@
-# Brandbook Oficial — Grity Studio v1.1
+# Brandbook Oficial - Grity Studio v1.1
 name: Grity Studio
 tagline: Tecnologia sob medida e consultoria. Resultados que movem negócios.
 version: "1.1"
@@ -45,10 +45,15 @@ method:
     description: Acompanhamento contínuo guiado por indicadores financeiros, uso real e impacto no resultado.
 
 segments:
-  - Importação e comércio exterior
-  - Financeiro
-  - Tributário e fiscal
-  - Gestão e negócios
-  - Estoque e operação
-  - Departamento pessoal
-  - Outro nicho sob medida
+  - Alimentação e bebidas
+  - Saúde e bem-estar
+  - Educação e treinamentos
+  - Tecnologia e software
+  - Comércio e varejo
+  - Construção e imóveis
+  - Finanças e seguros
+  - Transporte e logística
+  - Indústria e manufatura
+  - Turismo e eventos
+  - Agropecuária e meio ambiente
+  - Pet

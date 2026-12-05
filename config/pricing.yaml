@@ -1,4 +1,4 @@
-# Regras Financeiras e Parâmetros de Precificação — Grity Studio
+# Regras Financeiras e Parâmetros de Precificação - Grity Studio
 defaults:
   hourlyRate: 120
   hourlyExtraRate: 180
@@ -21,14 +21,14 @@ serviceDefaults:
   dev_saas:
     hourlyRate: 120
     hourlyExtraRate: 180
-    complexityFactor: 1.15
+    complexityFactor: 1.00
     ipModel: saas_license
-    infraCost: 150
-    supportHours: 4
+    infraCost: 0
+    supportHours: 0
     usersCount: 5
     fidelityMonths: 12
     deliveryWeeks: 6
-    defaultModuleCodes: ["M1", "M2", "M4", "M5", "M11"]
+    defaultModuleCodes: []
   consultoria:
     hourlyRate: 180
     hourlyExtraRate: 350
@@ -39,7 +39,7 @@ serviceDefaults:
     usersCount: 1
     fidelityMonths: 6
     deliveryWeeks: 4
-    defaultModuleCodes: ["PT2", "CP1", "CT4"]
+    defaultModuleCodes: []
 
 limits:
   minDivisor: 0.15
@@ -53,13 +53,13 @@ healthThresholds:
 
 complexityOptions:
   - value: 1.00
-    label: "1.00x — Escopo fechado e base organizada"
+    label: "1.00x - Escopo fechado e base organizada"
   - value: 1.15
-    label: "1.15x — Padrão (+15% margem de segurança)"
+    label: "1.15x - Padrão (+15% margem de segurança)"
   - value: 1.30
-    label: "1.30x — Alta complexidade / múltiplas frentes ou integrações"
+    label: "1.30x - Alta complexidade / múltiplas frentes ou integrações"
   - value: 1.50
-    label: "1.50x — Urgência ou regras críticas"
+    label: "1.50x - Urgência ou regras críticas"
 
 ipModels:
   - id: saas_license
@@ -72,11 +72,11 @@ ipModels:
     contractSummary: "Cessão exclusiva de código-fonte"
 
 taxPresets:
-  - label: "Simples Nacional — Anexo III (6%)"
+  - label: "Simples Nacional - Anexo III (6%)"
     rate: 6.0
-  - label: "Simples Nacional — Faixa 2 (11,2%)"
+  - label: "Simples Nacional - Faixa 2 (11,2%)"
     rate: 11.2
-  - label: "Simples Nacional — Anexo V (15,5%)"
+  - label: "Simples Nacional - Anexo V (15,5%)"
     rate: 15.5
   - label: "Lucro Presumido (16,33%)"
     rate: 16.33

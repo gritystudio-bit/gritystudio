@@ -13,6 +13,7 @@ import type {
   ProposalStatus,
   RenderedClause,
   ScopeItem,
+  SegmentRecord,
   ServiceLine,
 } from '../types/domain';
 import { buildScopeItemsFromCodes } from '../domain/pricing';
@@ -30,6 +31,7 @@ const CONTRACT_COLUMNS =
   'id, code, proposal_id, client_id, status, contract_date, due_day, foro, warranty_days, hourly_extra_rate, scope_summary, exclusions_text, rendered_clauses, custom_notes, created_at, updated_at';
 
 const AUDIT_COLUMNS = 'id, entity_type, entity_id, action, summary, actor_email, created_at';
+const SEGMENT_COLUMNS = 'id, name, description, is_active, sort_order, created_at, updated_at';
 
 type ProposalRow = Database['public']['Tables']['proposals']['Row'];
 type ContractRow = Database['public']['Tables']['contracts']['Row'];
@@ -536,4 +538,134 @@ export async function fetchRecentAuditLogs(limit = 25): Promise<AuditLogRecord[]
 
   if (error) throw new Error(`Erro ao carregar trilha de auditoria: ${error.message}`);
   return (data ?? []) as AuditLogRecord[];
+}
+
+export async function fetchSegments(): Promise<SegmentRecord[]> {
+  const { data, error } = await supabase
+    .from('segments')
+    .select(SEGMENT_COLUMNS)
+    .eq('is_active', true)
+    .order('sort_order', { ascending: true })
+    .order('name', { ascending: true });
+
+  if (error) throw new Error(`Erro ao carregar segmentos: ${error.message}`);
+  return (data ?? []) as SegmentRecord[];
+}
+
+export async function saveSegment(input: {
+  id?: string;
+  name: string;
+  description: string;
+}): Promise<SegmentRecord> {
+  const actor = await getCurrentActor();
+  const cleanName = input.name.trim();
+  const cleanDesc = input.description.trim();
+  if (!cleanName) throw new Error('Informe o nome do segmento.');
+
+  if (input.id) {
+    const { data, error } = await supabase
+      .from('segments')
+      .update({
+        name: cleanName,
+        description: cleanDesc,
+      })
+      .eq('id', input.id)
+      .select(SEGMENT_COLUMNS)
+      .single();
+
+    if (error) throw new Error(`Erro ao atualizar segmento: ${error.message}`);
+    const saved = data as SegmentRecord;
+    await recordAuditLog({
+      entityType: 'segment',
+      entityId: saved.id,
+      action: 'update',
+      summary: `Segmento atualizado: ${saved.name}`,
+    });
+    return saved;
+  }
+
+  const { data, error } = await supabase
+    .from('segments')
+    .insert({
+      name: cleanName,
+      description: cleanDesc,
+      sort_order: 200,
+      created_by: actor.id,
+    })
+    .select(SEGMENT_COLUMNS)
+    .single();
+
+  if (error) {
+    if (error.code === '23505') {
+      throw new Error(`O segmento "${cleanName}" já existe.`);
+    }
+    throw new Error(`Erro ao cadastrar segmento: ${error.message}`);
+  }
+
+  const saved = data as SegmentRecord;
+  await recordAuditLog({
+    entityType: 'segment',
+    entityId: saved.id,
+    action: 'create',
+    summary: `Novo segmento cadastrado: ${saved.name}`,
+  });
+  return saved;
+}
+
+export async function deleteSegment(id: string, name: string): Promise<void> {
+  const { error } = await supabase.from('segments').delete().eq('id', id);
+  if (error) throw new Error(`Erro ao excluir segmento: ${error.message}`);
+  await recordAuditLog({
+    entityType: 'segment',
+    entityId: id,
+    action: 'delete',
+    summary: `Segmento excluído: ${name}`,
+  });
+}
+
+export async function deleteClient(id: string, name: string): Promise<void> {
+  const { error } = await supabase.from('clients').delete().eq('id', id);
+  if (error) {
+    if (error.code === '23503') {
+      throw new Error(
+        `Não é possível excluir "${name}" porque existem propostas ou contratos vinculados. Altere o status para Arquivado.`,
+      );
+    }
+    throw new Error(`Erro ao excluir cliente: ${error.message}`);
+  }
+  await recordAuditLog({
+    entityType: 'client',
+    entityId: id,
+    action: 'delete',
+    summary: `Cliente excluído: ${name}`,
+  });
+}
+
+export async function deleteProposal(id: string, code: string): Promise<void> {
+  const { error } = await supabase.from('proposals').delete().eq('id', id);
+  if (error) {
+    if (error.code === '23503') {
+      throw new Error(
+        `A proposta ${code} possui contrato vinculado. Exclua o contrato primeiro ou arquive a proposta.`,
+      );
+    }
+    throw new Error(`Erro ao excluir proposta: ${error.message}`);
+  }
+  await recordAuditLog({
+    entityType: 'proposal',
+    entityId: id,
+    action: 'delete',
+    summary: `Proposta excluída: ${code}`,
+  });
+}
+
+export async function deleteContract(id: string, code: string): Promise<void> {
+  const { error } = await supabase.from('contracts').delete().eq('id', id);
+  if (error) throw new Error(`Erro ao excluir contrato: ${error.message}`);
+  await recordAuditLog({
+    entityType: 'contract',
+    entityId: id,
+    action: 'delete',
+    summary: `Contrato excluído: ${code}`,
+  });
 }

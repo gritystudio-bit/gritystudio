@@ -3,13 +3,14 @@ import {
   FileText,
   Plus,
   Save,
+  Trash2,
   AlertTriangle,
   Sparkles,
   ArrowLeftRight,
   BriefcaseBusiness,
   Code2,
 } from 'lucide-react';
-import { brandConfig, getServiceLineMeta, pricingConfig } from '../config/loader';
+import { getServiceLineMeta, pricingConfig } from '../config/loader';
 import { formatBRL, formatPercent } from '../domain/formatters';
 import { formatMilestonesSummary, type PricingBreakdown } from '../domain/pricing';
 import type {
@@ -19,9 +20,11 @@ import type {
   ProposalRecord,
   ProposalStatus,
   ScopeItem,
+  SegmentRecord,
   ServiceLine,
 } from '../types/domain';
 import { ScopeFlowEditor } from './ScopeFlowEditor';
+import { SegmentSelect } from './SegmentSelect';
 
 export interface ProposalDraft {
   id?: string;
@@ -53,6 +56,7 @@ export interface ProposalDraft {
 
 interface PricingWorkspaceProps {
   clients: ClientRecord[];
+  segments: SegmentRecord[];
   proposals: ProposalRecord[];
   draft: ProposalDraft;
   breakdown: PricingBreakdown;
@@ -62,6 +66,8 @@ interface PricingWorkspaceProps {
   onNewProposal: () => void;
   onChangeServiceLine: () => void;
   onSaveProposal: () => Promise<void>;
+  onDeleteProposal: (id: string, code: string) => Promise<void>;
+  onCreateSegment: (input: { name: string; description: string }) => Promise<SegmentRecord | null>;
   onOpenProposalView: () => void;
   onOpenContractView: () => void;
   onOpenClientsTab: () => void;
@@ -77,6 +83,7 @@ const STATUS_LABELS: Record<ProposalStatus, { label: string; className: string }
 
 export function PricingWorkspace({
   clients,
+  segments,
   proposals,
   draft,
   breakdown,
@@ -86,6 +93,8 @@ export function PricingWorkspace({
   onNewProposal,
   onChangeServiceLine,
   onSaveProposal,
+  onDeleteProposal,
+  onCreateSegment,
   onOpenProposalView,
   onOpenContractView,
   onOpenClientsTab,
@@ -104,15 +113,19 @@ export function PricingWorkspace({
     });
   }
 
-  const healthStyles =
-    breakdown.health === 'healthy'
+  const isEmptyQuote = breakdown.ltvTotal <= 0;
+
+  const healthStyles = isEmptyQuote
+    ? 'bg-white/10 text-neutral-300 border-white/15'
+    : breakdown.health === 'healthy'
       ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
       : breakdown.health === 'warning'
         ? 'bg-[#FF7A00]/20 text-orange-200 border-[#FF7A00]/45'
         : 'bg-red-500/20 text-red-200 border-red-500/45';
 
-  const healthLabel =
-    breakdown.health === 'healthy'
+  const healthLabel = isEmptyQuote
+    ? 'Adicione etapas para calcular'
+    : breakdown.health === 'healthy'
       ? `Margem Saudável · ${formatPercent(breakdown.realNetMargin)}`
       : breakdown.health === 'warning'
         ? `Margem Comprimida · ${formatPercent(breakdown.realNetMargin)}`
@@ -120,7 +133,7 @@ export function PricingWorkspace({
 
   return (
     <div className="space-y-6">
-      {/* HERO ESCURO — BRANDBOOK GRITY */}
+      {/* HERO ESCURO - BRANDBOOK GRITY */}
       <section className="relative overflow-hidden rounded-[22px] bg-[#101010] text-white p-7 md:p-8 shadow-xl">
         <div className="pointer-events-none absolute -right-24 -top-36 w-[380px] h-[380px] rounded-full border border-[#FF7A00]/25" />
         <div className="pointer-events-none absolute -right-10 -top-20 w-[250px] h-[250px] rounded-full border border-[#FF7A00]/15" />
@@ -215,6 +228,20 @@ export function PricingWorkspace({
         </div>
 
         <div className="flex items-center gap-2">
+          {draft.id && (
+            <button
+              type="button"
+              onClick={() => {
+                if (window.confirm(`Deseja excluir a proposta ${draft.code}?`)) {
+                  void onDeleteProposal(draft.id!, draft.code);
+                }
+              }}
+              className="px-3 py-2 rounded-xl text-xs font-display font-bold border border-red-200 text-red-700 hover:bg-red-50 flex items-center gap-1.5 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              Excluir
+            </button>
+          )}
           <button
             type="button"
             onClick={onNewProposal}
@@ -331,23 +358,13 @@ export function PricingWorkspace({
                       className="w-full px-3 py-2.5 text-sm rounded-xl border border-[#DEDEDB] focus:outline-none focus:border-[#FF7A00]"
                     />
                   </div>
-                  <div>
-                    <label htmlFor="prop-segment" className="block text-xs font-semibold mb-1.5">
-                      Território de Atuação
-                    </label>
-                    <select
-                      id="prop-segment"
-                      value={draft.segment}
-                      onChange={(e) => onDraftChange({ segment: e.target.value })}
-                      className="w-full px-3 py-2.5 text-sm rounded-xl border border-[#DEDEDB] bg-white focus:outline-none focus:border-[#FF7A00]"
-                    >
-                      {brandConfig.segments.map((seg) => (
-                        <option key={seg} value={seg}>
-                          {seg}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  <SegmentSelect
+                    id="prop-segment"
+                    value={draft.segment}
+                    segments={segments}
+                    onChange={(segment) => onDraftChange({ segment })}
+                    onCreateSegment={onCreateSegment}
+                  />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -671,7 +688,7 @@ export function PricingWorkspace({
             <div className="relative z-10 flex items-center justify-between gap-2 mb-5">
               <span className="text-xs text-neutral-300">
                 {serviceMeta.shortLabel} ·{' '}
-                <strong className="text-white">{activeClient?.name ?? '—'}</strong>
+                <strong className="text-white">{activeClient?.name ?? '-'}</strong>
               </span>
               <span className={`text-[11px] font-bold px-3 py-1 rounded-full border ${healthStyles}`}>
                 {healthLabel}

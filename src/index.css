@@ -29,18 +29,39 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Impressão / Exportação PDF A4 limpa — Brandbook Grity Studio */
+/* Na tela, o frame de impressão se comporta como bloco normal e oculta cabeçalho/rodapé repetido */
+.print-frame {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.print-running-header,
+.print-running-footer {
+  display: none;
+}
+
+/* Impressão / Exportação PDF A4 - Padrão ABNT + Identidade Grity Studio */
 @media print {
+  /* margin: 0 remove automaticamente data/hora, título da aba e URL (localhost) do navegador */
   @page {
-    size: A4;
-    margin: 14mm 15mm;
+    size: A4 portrait;
+    margin: 0;
   }
 
+  html,
   body {
     background: #FFFFFF !important;
     color: #171717 !important;
+    margin: 0 !important;
+    padding: 0 !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
   }
 
   .no-print {
@@ -54,9 +75,88 @@
   .print-sheet {
     box-shadow: none !important;
     border: none !important;
+    border-radius: 0 !important;
     padding: 0 !important;
     margin: 0 !important;
     max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  /* Frame de paginação ABNT que repete margens, timbre e rubricas em TODAS as páginas */
+  .print-frame {
+    display: table !important;
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  .print-running-header {
+    display: table-header-group !important;
+  }
+
+  .print-running-footer {
+    display: table-footer-group !important;
+  }
+
+  .print-frame-body {
+    display: table-row-group !important;
+  }
+
+  /* Proposta Comercial: margens compactas (15mm topo/dir/baixo, 20mm esquerda) */
+  .print-proposal-page {
+    font-size: 9.5pt !important;
+    line-height: 1.38 !important;
+  }
+
+  .print-proposal-page .print-margin-top {
+    height: 14mm;
+    padding: 0 15mm 0 20mm;
+    vertical-align: bottom;
+  }
+
+  .print-proposal-page .print-margin-bottom {
+    height: 14mm;
+    padding: 0 15mm 0 20mm;
+    vertical-align: top;
+  }
+
+  .print-proposal-page .print-content-cell {
+    padding: 2mm 15mm 2mm 20mm;
+  }
+
+  /* Contrato Jurídico ABNT NBR 14724: 30mm topo/esquerda, 20mm direita/baixo */
+  .print-contract-page {
+    font-size: 10pt !important;
+    line-height: 1.44 !important;
+  }
+
+  .print-contract-page .print-margin-top {
+    height: 26mm;
+    padding: 10mm 20mm 4mm 30mm;
+    vertical-align: bottom;
+  }
+
+  .print-contract-page .print-margin-bottom {
+    height: 20mm;
+    padding: 4mm 20mm 8mm 30mm;
+    vertical-align: top;
+  }
+
+  .print-contract-page .print-content-cell {
+    padding: 2mm 20mm 2mm 30mm;
+  }
+
+  .print-table thead {
+    display: table-header-group;
+  }
+
+  .print-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-heading {
+    break-after: avoid;
+    page-break-after: avoid;
   }
 
   .break-inside-avoid {

@@ -1,14 +1,17 @@
 import { useState, type FormEvent } from 'react';
-import { Users, Plus, Save, Lock } from 'lucide-react';
-import { brandConfig } from '../config/loader';
+import { Users, Plus, Save, Lock, Trash2 } from 'lucide-react';
 import type { UpsertClientInput } from '../services/commercialService';
-import type { ClientRecord } from '../types/domain';
+import type { ClientRecord, SegmentRecord } from '../types/domain';
+import { SegmentSelect } from './SegmentSelect';
 
 interface ClientsWorkspaceProps {
   clients: ClientRecord[];
+  segments: SegmentRecord[];
   isAdmin: boolean;
   savingClient: boolean;
   onSaveClient: (input: UpsertClientInput) => Promise<ClientRecord | null>;
+  onDeleteClient: (id: string, name: string) => Promise<boolean>;
+  onCreateSegment: (input: { name: string; description: string }) => Promise<SegmentRecord | null>;
 }
 
 const EMPTY_CLIENT_FORM: UpsertClientInput = {
@@ -20,16 +23,19 @@ const EMPTY_CLIENT_FORM: UpsertClientInput = {
   representative_cpf: '',
   contact_email: '',
   contact_phone: '',
-  segment: brandConfig.segments[0] ?? 'Gestão e negócios',
+  segment: 'Comércio e varejo',
   notes: '',
   status: 'active',
 };
 
 export function ClientsCompanyWorkspace({
   clients,
+  segments,
   isAdmin,
   savingClient,
   onSaveClient,
+  onDeleteClient,
+  onCreateSegment,
 }: ClientsWorkspaceProps) {
   const [clientForm, setClientForm] = useState<UpsertClientInput>(
     clients[0]
@@ -180,23 +186,13 @@ export function ClientsCompanyWorkspace({
                 className="w-full px-3 py-2 text-sm rounded-xl border border-[#DEDEDB] focus:outline-none focus:border-[#FF7A00]"
               />
             </div>
-            <div>
-              <label htmlFor="cli-segment" className="block text-xs font-semibold mb-1">
-                Território / Nicho
-              </label>
-              <select
-                id="cli-segment"
-                value={clientForm.segment}
-                onChange={(e) => setClientForm({ ...clientForm, segment: e.target.value })}
-                className="w-full px-3 py-2 text-sm rounded-xl border border-[#DEDEDB] bg-white focus:outline-none focus:border-[#FF7A00]"
-              >
-                {brandConfig.segments.map((seg) => (
-                  <option key={seg} value={seg}>
-                    {seg}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <SegmentSelect
+              id="cli-segment"
+              value={clientForm.segment}
+              segments={segments}
+              onChange={(segment) => setClientForm({ ...clientForm, segment })}
+              onCreateSegment={onCreateSegment}
+            />
           </div>
 
           <div>
@@ -303,18 +299,42 @@ export function ClientsCompanyWorkspace({
             />
           </div>
 
-          <button
-            type="submit"
-            disabled={savingClient}
-            className="px-5 py-2.5 rounded-xl bg-[#FF7A00] hover:bg-[#E56900] disabled:opacity-60 text-white text-xs font-display font-bold flex items-center gap-1.5 cursor-pointer"
-          >
-            <Save className="w-3.5 h-3.5" />
-            {savingClient
-              ? 'Salvando...'
-              : clientForm.id
-                ? 'Atualizar Cliente no Supabase'
-                : 'Cadastrar Cliente no Supabase'}
-          </button>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="submit"
+              disabled={savingClient}
+              className="px-5 py-2.5 rounded-xl bg-[#FF7A00] hover:bg-[#E56900] disabled:opacity-60 text-white text-xs font-display font-bold flex items-center gap-1.5 cursor-pointer"
+            >
+              <Save className="w-3.5 h-3.5" />
+              {savingClient
+                ? 'Salvando...'
+                : clientForm.id
+                  ? 'Atualizar Cliente'
+                  : 'Cadastrar Cliente'}
+            </button>
+
+            {isAdmin && clientForm.id && (
+              <button
+                type="button"
+                onClick={async () => {
+                  if (
+                    window.confirm(
+                      `Deseja excluir o cliente "${clientForm.name}"? (Só é permitido se não houver propostas ou contratos vinculados.)`,
+                    )
+                  ) {
+                    const deleted = await onDeleteClient(clientForm.id!, clientForm.name);
+                    if (deleted) {
+                      setClientForm(EMPTY_CLIENT_FORM);
+                    }
+                  }
+                }}
+                className="px-4 py-2.5 rounded-xl border border-red-200 text-red-700 hover:bg-red-50 text-xs font-display font-bold flex items-center gap-1.5 cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Excluir Cliente
+              </button>
+            )}
+          </div>
         </form>
       )}
     </section>

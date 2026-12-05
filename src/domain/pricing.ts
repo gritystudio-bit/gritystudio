@@ -320,7 +320,7 @@ export function formatMilestonesSummary(
     return milestones
       .map((m) => {
         const val = formatBRL((finalSetupPrice * m.percent) / 100);
-        return `${m.percent}% (${val}) — ${m.label}`;
+        return `${m.percent}% (${val}) - ${m.label}`;
       })
       .join('; ');
   }

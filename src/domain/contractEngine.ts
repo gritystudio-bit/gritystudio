@@ -168,7 +168,7 @@ export function buildWhatsappProposalText(params: {
         `• Referência por usuário: ${formatBRL(params.breakdown.perUserPrice)}/usuário/mês (${params.usersCount} ${params.usersCount === 1 ? 'usuário' : 'usuários'})\n`;
 
   return (
-    `PROPOSTA COMERCIAL — ${params.companyName.toUpperCase()} (${params.proposalCode})\n` +
+    `PROPOSTA COMERCIAL - ${params.companyName.toUpperCase()} (${params.proposalCode})\n` +
     `Frente: ${serviceMeta.title}\n` +
     `Cliente: ${params.clientName}\n` +
     `Projeto: ${params.projectTitle} (${params.segment})\n\n` +
@@ -179,6 +179,6 @@ export function buildWhatsappProposalText(params: {
     `• Prazo estimado: ${params.deliveryWeeks} ${params.deliveryWeeks === 1 ? 'semana' : 'semanas'}\n` +
     `• Modelo: ${params.breakdown.ipContractSummary}\n` +
     `• Vigência sugerida: ${params.fidelityMonths} meses | Validade da proposta: ${params.validityDays} dias\n\n` +
-    `${params.companyName} — ${params.tagline}`
+    `${params.companyName} - ${params.tagline}`
   );
 }
