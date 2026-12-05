@@ -1,0 +1,240 @@
+# Templates Jurídicos Parametrizados — Contrato Comercial Grity Studio
+# Condições (when) avaliadas dinamicamente:
+# - always
+# - service_dev_saas | service_consultoria
+# - ip_saas_license | ip_exclusive_transfer (aplicadas em dev_saas)
+# - has_setup_subsidy | no_setup_subsidy
+
+defaultExclusions: >
+  Não fazem parte deste objeto emissão de notas fiscais eletrônicas (NF-e, NFC-e, NFS-e, SPED),
+  integração com marketplaces, frente de caixa (PDV), conciliação bancária automatizada,
+  emissão de boletos bancários registrados ou aplicativo móvel nativo, salvo quando expressamente
+  descritos na Cláusula 2ª. Os campos de Nota Fiscal no sistema possuem caráter exclusivamente informativo/gerencial.
+
+defaultExclusionsByService:
+  dev_saas: >
+    Não fazem parte deste objeto emissão de notas fiscais eletrônicas (NF-e, NFC-e, NFS-e, SPED),
+    integração com marketplaces, frente de caixa (PDV), conciliação bancária automatizada,
+    emissão de boletos bancários registrados ou aplicativo móvel nativo, salvo quando expressamente
+    descritos na Cláusula 2ª. Os campos de Nota Fiscal no sistema possuem caráter exclusivamente informativo/gerencial.
+  consultoria: >
+    Não fazem parte deste objeto escrituração contábil oficial, assinatura de balanços (responsabilidade
+    técnica exclusiva do contador habilitado da CONTRATANTE), patrocínio de ações judiciais tributárias
+    ou execução de movimentações financeiras em contas bancárias da CONTRATANTE.
+
+clauses:
+  - key: objeto
+    number: "Cláusula 1ª"
+    title: "Do Objeto"
+    paragraphs:
+      - when: service_dev_saas
+        text: >
+          1.1. O presente contrato tem por objeto o desenvolvimento sob medida, configuração,
+          migração inicial de cadastros, implantação em nuvem e sustentação contínua do
+          {{projeto_nome}}, doravante denominado simplesmente SISTEMA, contemplando o escopo
+          contratado de: {{escopo_resumo}}.
+      - when: service_dev_saas
+        text: >
+          1.2. O SISTEMA destina-se à operação exclusiva de 1 (um) CNPJ da CONTRATANTE,
+          dimensionado inicialmente para referência de {{usuarios_qtd}} usuário(s)/unidade(s) ativa(s),
+          em idioma Português (Brasil) e moeda Real (BRL), acessado via navegador web responsivo.
+      - when: service_consultoria
+        text: >
+          1.1. O presente contrato tem por objeto a prestação de serviços especializados de
+          Consultoria Financeira, Tributária e de Gestão referentes ao projeto {{projeto_nome}},
+          compreendendo diagnóstico, estruturação de controles, modelagem gerencial e acompanhamento
+          conforme o escopo contratado de: {{escopo_resumo}}.
+      - when: service_consultoria
+        text: >
+          1.2. Os trabalhos consultivos serão conduzidos para a operação da CONTRATANTE com foco em
+          clareza de indicadores, eficiência tributária lícita, organização financeira e fortalecimento
+          dos rituais de gestão, com entregas documentadas em relatórios, planilhas/modelos e reuniões executivas.
+      - when: always
+        text: >
+          1.3. Exclusões expressas: {{exclusoes_texto}}
+
+  - key: escopo
+    number: "Cláusula 2ª"
+    title: "Do Escopo e Fluxo de Etapas Contratado"
+    includeModulesTable: true
+    paragraphs:
+      - when: always
+        text: >
+          2.1. O esforço técnico estimado para execução das etapas acima é de {{horas_totais}} horas
+          especializadas. Novas etapas, módulos adicionais ou expansões de escopo poderão ser contratados
+          mediante aditivo contratual ou nova ordem de serviço com orçamento específico.
+
+  - key: prazos
+    number: "Cláusula 3ª"
+    title: "Dos Prazos, Validação e Mudanças de Escopo"
+    paragraphs:
+      - when: always
+        text: >
+          3.1. O prazo estimado para conclusão das etapas contratadas é de {{prazo_semanas}} semana(s),
+          contadas a partir da compensação da parcela inicial e do recebimento completo dos documentos,
+          bases e acessos de responsabilidade da CONTRATANTE.
+      - when: always
+        text: >
+          3.2. A CONTRATANTE deverá designar um responsável único para validar cada etapa entregue
+          em até 2 (dois) dias úteis após a notificação da CONTRATADA. Eventuais atrasos no envio de
+          informações ou validações prorrogarão proporcionalmente o cronograma final.
+      - when: always
+        text: >
+          3.3. Demandas adicionais não previstas na Cláusula 2ª serão classificadas como fora de escopo
+          e executadas somente após aprovação de orçamento complementar à base de {{valor_hora_extra}}/hora.
+
+  - key: valores
+    number: "Cláusula 4ª"
+    title: "Dos Valores e Condições de Pagamento"
+    paragraphs:
+      - when: service_dev_saas
+        text: >
+          4.1. Implantação e Desenvolvimento (Setup): Pela criação, configuração e implantação do
+          escopo contratado, a CONTRATANTE pagará à CONTRATADA o valor total de {{valor_setup}},
+          estruturado conforme as condições a seguir: {{marcos_pagamento}}.
+      - when: service_consultoria
+        text: >
+          4.1. Honorários do Projeto (Diagnóstico e Estruturação): Pela execução das etapas
+          descritas na Cláusula 2ª, a CONTRATANTE pagará à CONTRATADA o valor total de {{valor_setup}},
+          estruturado conforme os seguintes marcos: {{marcos_pagamento}}.
+      - when: has_setup_subsidy
+        text: >
+          4.1.1. Condição comercial subsidiada: O valor acima contempla subsídio comercial de
+          {{desconto_setup_pct}}% (equivalente a {{valor_subsidio_setup}}) concedido mediante
+          compromisso de permanência mínima na recorrência mensal conforme Cláusula 9ª.
+      - when: service_dev_saas
+        text: >
+          4.2. Mensalidade de Sustentação e Infraestrutura (SaaS): A partir da entrada do SISTEMA em
+          ambiente de produção, a CONTRATANTE pagará mensalmente o valor de {{valor_mensalidade}},
+          com vencimento todo dia {{dia_vencimento}} de cada mês, contemplando hospedagem em nuvem
+          com certificado HTTPS, banco de dados gerenciado, backup automático diário, monitoramento,
+          correções de instabilidades e suporte técnico em horário comercial com franquia de até
+          {{horas_suporte}} hora(s) mensais não cumulativas.
+      - when: service_consultoria
+        text: >
+          4.2. Acompanhamento Consultivo Mensal (Retainer): Caso contratada a continuidade recorrente,
+          a CONTRATANTE pagará mensalmente o valor de {{valor_mensalidade}}, com vencimento todo dia
+          {{dia_vencimento}} de cada mês, contemplando até {{horas_suporte}} hora(s) mensais não
+          cumulativas dedicadas a reuniões gerenciais, revisão de indicadores, acompanhamento de metas
+          e suporte consultivo financeiro/tributário/gestão.
+      - when: always
+        text: >
+          4.3. Custos de Terceiros: Eventuais taxas de ferramentas externas, licenças de software de
+          terceiros, certificados, APIs oficiais ou deslocamentos previamente aprovados serão repassados
+          pelo custo real ou contratados diretamente em nome da CONTRATANTE.
+      - when: always
+        text: >
+          4.4. Reajuste e Atraso: O valor mensal será reajustado anualmente pelo IPCA (nunca negativo).
+          O atraso no pagamento acarretará multa moratória de 2% e juros de 1% ao mês, pro rata die;
+          atrasos superiores a 15 (quinze) dias autorizam a suspensão preventiva dos serviços até a regularização.
+
+  - key: responsabilidades
+    number: "Cláusula 5ª"
+    title: "Das Responsabilidades das Partes"
+    paragraphs:
+      - when: service_dev_saas
+        text: >
+          5.1. Obrigações da CONTRATADA: Desenvolver o sistema conforme boas práticas de segurança,
+          realizar testes funcionais, publicar em nuvem, executar a importação inicial dos cadastros
+          fornecidos em padrão tabular organizado, ministrar treinamento remoto inicial e corrigir sem
+          custo falhas de programação durante o período de garantia.
+      - when: service_consultoria
+        text: >
+          5.1. Obrigações da CONTRATADA: Conduzir os diagnósticos, análises e recomendações com rigor
+          técnico e independência, entregar os modelos, relatórios e playbooks acordados em cada etapa
+          e apoiar a capacitação dos responsáveis designados pela CONTRATANTE.
+      - when: always
+        text: >
+          5.2. Obrigações da CONTRATANTE: Fornecer tempestivamente documentos, bases, balancetes,
+          extratos ou acessos necessários; validar entregas no prazo acordado; manter sigilo de
+          credenciais; e validar decisões fiscais e contábeis finais junto ao seu contador responsável.
+
+  - key: garantia
+    number: "Cláusula 6ª"
+    title: "Da Garantia e Qualidade Técnica"
+    paragraphs:
+      - when: service_dev_saas
+        text: >
+          6.1. A CONTRATADA concede garantia de {{dias_garantia}} dias corridos a contar da entrega
+          em produção de cada fase contratada para correção gratuita de defeitos (bugs) decorrentes
+          de código-fonte ou discrepância com o escopo aprovado.
+      - when: service_consultoria
+        text: >
+          6.1. A CONTRATADA assegura revisão gratuita dos relatórios, planilhas e materiais entregues
+          por {{dias_garantia}} dias corridos após o aceite de cada etapa para correção de eventuais
+          inconsistências metodológicas. Por tratar-se de obrigação de meio, os resultados econômicos
+          dependem da efetiva implementação das recomendações pela CONTRATANTE.
+
+  - key: propriedade
+    number: "Cláusula 7ª"
+    title: "Propriedade dos Dados e Propriedade Intelectual"
+    paragraphs:
+      - when: always
+        text: >
+          7.1. Propriedade dos Dados: Todos os dados comerciais, financeiros, fiscais e cadastrais
+          fornecidos pela CONTRATANTE permanecem de sua propriedade exclusiva.
+      - when: ip_saas_license
+        text: >
+          7.2. Licenciamento de Software (SaaS): A arquitetura, código-fonte, componentes visuais e
+          infraestrutura base constituem propriedade intelectual exclusiva da CONTRATADA, sendo concedida
+          à CONTRATANTE licença de uso não exclusiva e intransferível para sua operação interna enquanto
+          vigente a assinatura de sustentação mensal.
+      - when: ip_exclusive_transfer
+        text: >
+          7.2. Cessão Exclusiva de Código-Fonte: Mediante quitação integral do valor de Implantação e
+          Desenvolvimento (Cláusula 4.1), a CONTRATADA cede à CONTRATANTE os direitos patrimoniais
+          sobre o código-fonte desenvolvido especificamente para este projeto, ressalvadas bibliotecas
+          de terceiros sob licenças open-source e utilitários genéricos pré-existentes da CONTRATADA.
+      - when: service_consultoria
+        text: >
+          7.2. Entregáveis e Metodologia: Os relatórios, diagnósticos e modelos personalizados produzidos
+          para a CONTRATANTE passam a ser de uso interno permanente da CONTRATANTE após quitação,
+          mantendo-se sob titularidade da CONTRATADA seus frameworks, métodos e ferramentas proprietárias.
+
+  - key: lgpd
+    number: "Cláusula 8ª"
+    title: "Confidencialidade e Proteção de Dados (LGPD)"
+    paragraphs:
+      - when: always
+        text: >
+          8.1. As partes comprometem-se a manter estrito sigilo sobre informações comerciais, financeiras,
+          fiscais, estratégicas e dados pessoais tratados durante a execução do contrato, em conformidade
+          com a Lei nº 13.709/2018 (LGPD).
+      - when: always
+        text: >
+          8.2. Para fins da LGPD, a CONTRATANTE atua como Controladora dos dados e a CONTRATADA atua
+          como Operadora, tratando as informações exclusivamente para execução das entregas e suporte
+          previstos neste instrumento.
+
+  - key: vigencia
+    number: "Cláusula 9ª"
+    title: "Vigência, Fidelidade e Rescisão"
+    paragraphs:
+      - when: no_setup_subsidy
+        text: >
+          9.1. A etapa inicial vigora até a entrega e aceite do escopo contratado. O acompanhamento/assinatura
+          mensal possui vigência sugerida de {{fidelidade_meses}} meses, renovável automaticamente, podendo
+          ser rescindido por qualquer das partes mediante aviso prévio por escrito de 30 (trinta) dias.
+      - when: has_setup_subsidy
+        text: >
+          9.1. Em razão do subsídio comercial concedido no investimento inicial (Cláusula 4.1.1), a
+          recorrência mensal possui prazo mínimo de fidelidade de {{fidelidade_meses}} meses. Em caso
+          de rescisão antecipada imotivada pela CONTRATANTE antes do término da fidelidade, será devido
+          o reembolso proporcional do subsídio referente aos meses remanescentes.
+      - when: always
+        text: >
+          9.2. Em caso de rescisão durante a etapa inicial por iniciativa imotivada da CONTRATANTE, os
+          valores referentes às horas já executadas e etapas entregues até a data do pedido permanecerão devidos.
+      - when: service_dev_saas
+        text: >
+          9.3. Encerrado o contrato, a CONTRATADA manterá os dados disponíveis para exportação pela
+          CONTRATANTE pelo prazo de 30 (trinta) dias corridos, procedendo à eliminação segura após esse período.
+
+  - key: foro
+    number: "Cláusula 10ª"
+    title: "Do Foro"
+    paragraphs:
+      - when: always
+        text: >
+          10.1. Fica eleito o foro da Comarca de {{foro}}, com renúncia expressa a qualquer outro,
+          por mais privilegiado que seja, para dirimir quaisquer dúvidas ou controvérsias oriundas deste contrato.

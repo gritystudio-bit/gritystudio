@@ -1,0 +1,54 @@
+# Brandbook Oficial — Grity Studio v1.1
+name: Grity Studio
+tagline: Tecnologia sob medida e consultoria. Resultados que movem negócios.
+version: "1.1"
+
+colors:
+  orange: "#FF7A00"
+  orangeHover: "#E56900"
+  orangeTint: "#FFF3E8"
+  black: "#101010"
+  ink: "#171717"
+  paper: "#F7F7F5"
+  gray: "#E8E8E8"
+  line: "#DEDEDB"
+  muted: "#6E6E6E"
+
+serviceLines:
+  - id: dev_saas
+    title: Desenvolvimento SaaS
+    shortLabel: Dev SaaS
+    eyebrow: Engenharia & Produtos Digitais
+    description: Sistemas web sob medida, portais operacionais, automações e plataformas SaaS com sustentação em nuvem.
+    setupLabel: Implantação & Desenvolvimento (Setup)
+    recurringLabel: Mensalidade da Plataforma (SaaS)
+    recurringDetail: Infraestrutura em nuvem, backups, monitoramento e franquia de suporte/evolução.
+    defaultProjectTitle: Plataforma SaaS Sob Medida
+  - id: consultoria
+    title: Consultoria Tributária, Cadastro de Produtos & Gestão
+    shortLabel: Consultoria
+    eyebrow: Tributário · Reforma IBS/CBS · Gestão
+    description: Consultoria tributária, revisão e parametrização fiscal de cadastro de produtos (NCM/CFOP/CST), planejamento tributário e gestão financeira orientada a margem.
+    setupLabel: Honorários do Projeto (Consultoria)
+    recurringLabel: Acompanhamento Mensal / Apuração Assistida
+    recurringDetail: Apuração assistida IBS/CBS, conciliação DF-e × ERP, revisão de indicadores e suporte consultivo contínuo.
+    defaultProjectTitle: Consultoria Tributária, Revisão Fiscal e Gestão
+
+method:
+  - step: Descobrir
+    description: Diagnóstico profundo do cenário real da operação, números e definição clara de prioridades.
+  - step: Projetar
+    description: Desenho da arquitetura de processos, governança ou interface sob medida para a empresa.
+  - step: Construir
+    description: Implantação incremental das rotinas, controles ou sistema com validações próximas ao cliente.
+  - step: Evoluir
+    description: Acompanhamento contínuo guiado por indicadores financeiros, uso real e impacto no resultado.
+
+segments:
+  - Importação e comércio exterior
+  - Financeiro
+  - Tributário e fiscal
+  - Gestão e negócios
+  - Estoque e operação
+  - Departamento pessoal
+  - Outro nicho sob medida

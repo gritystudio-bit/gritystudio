@@ -1,0 +1,2080 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Calculadora Comercial de Precificação SaaS e Software Sob Medida — Grity Studio." />
+  <title>Calculadora de Precificação SaaS | Grity Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Paleta Oficial — Brandbook Grity Studio v1.0 */
+      --orange: #FF7A00;
+      --orange-hover: #E56900;
+      --orange-light: #FF9638;
+      --orange-tint: #FFF3E8;
+      --orange-border: rgba(255, 122, 0, 0.28);
+
+      --black: #101010;
+      --ink: #171717;
+      --charcoal: #222222;
+      --paper: #F7F7F5;
+      --white: #FFFFFF;
+      --gray: #E8E8E8;
+      --line: #DEDEDB;
+      --muted: #6E6E6E;
+      --muted-dark: #A3A3A3;
+
+      /* Feedback Semântico */
+      --ok-bg: #ECFDF3;
+      --ok-text: #166534;
+      --ok-accent: #269B64;
+      --warn-bg: #FFF3E8;
+      --warn-text: #9A3412;
+      --danger-bg: #FEF2F2;
+      --danger-text: #991B1B;
+      --danger-accent: #D95B4D;
+
+      /* Geometria e Sombras */
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 10px;
+      --shadow-card: 0 6px 24px rgba(16, 16, 16, 0.04);
+      --shadow-dark: 0 18px 46px rgba(16, 16, 16, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: "Montserrat", "Inter", sans-serif;
+    }
+
+    /* TOPBAR INSTITUCIONAL */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(16, 16, 16, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--white);
+    }
+
+    .topbar-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-lockup svg {
+      height: 36px;
+      width: auto;
+      display: block;
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 28px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .brand-context {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-context span {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--orange);
+      font-weight: 700;
+    }
+
+    .brand-context strong {
+      font-family: "Montserrat", sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: -0.2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* CONTAINER PRINCIPAL */
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 28px 24px 72px;
+    }
+
+    /* HERO HEADER — IDENTIDADE BRANDBOOK */
+    .hero {
+      background: var(--black);
+      color: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 34px 36px;
+      margin-bottom: 26px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-dark);
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    /* Elementos gráficos oficiais: círculos concêntricos e diagonal de avanço */
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 122, 0, 0.22);
+      pointer-events: none;
+    }
+
+    .hero::before {
+      width: 420px;
+      height: 420px;
+      right: -110px;
+      top: -170px;
+    }
+
+    .hero::after {
+      width: 280px;
+      height: 280px;
+      right: -40px;
+      top: -100px;
+    }
+
+    .hero-diagonal {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, var(--orange) 0%, var(--orange) 36%, rgba(255, 122, 0, 0.15) 100%);
+    }
+
+    .hero-main {
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--orange);
+      font-family: "Montserrat", sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      display: inline-block;
+      width: 22px;
+      height: 2px;
+      background: var(--orange);
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.55rem, 2.7vw, 2.15rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--orange);
+    }
+
+    .hero p {
+      margin: 0;
+      color: #C7C7C7;
+      font-size: 0.92rem;
+      max-width: 620px;
+    }
+
+    .hero-meta {
+      position: relative;
+      z-index: 1;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hero-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      gap: 12px;
+    }
+
+    .hero-meta-row span {
+      color: var(--muted-dark);
+    }
+
+    .hero-meta-row strong {
+      color: var(--white);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .hero-meta-row strong.accent {
+      color: var(--orange);
+    }
+
+    /* BARRA DE CLIENTES & CENÁRIOS */
+    .scenario-bar {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .scenario-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .scenario-label {
+      font-family: "Montserrat", sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.6px;
+      color: var(--orange);
+      white-space: nowrap;
+    }
+
+    .scenario-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .scenario-chip {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .scenario-chip:hover {
+      border-color: var(--orange);
+      color: var(--orange);
+      background: var(--white);
+    }
+
+    .scenario-chip.active {
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--black);
+    }
+
+    .scenario-chip.active .dot {
+      background: var(--orange);
+    }
+
+    .scenario-chip .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #A8A8A8;
+    }
+
+    .scenario-chip .remove-saved {
+      margin-left: 2px;
+      opacity: 0.65;
+      font-size: 0.9rem;
+      line-height: 1;
+      padding: 0 2px;
+    }
+
+    .scenario-chip .remove-saved:hover {
+      opacity: 1;
+      color: var(--danger-accent);
+    }
+
+    .scenario-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* GRID PRINCIPAL */
+    .grid {
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .sticky-col {
+      position: sticky;
+      top: 86px;
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .card-step {
+      font-family: "Montserrat", sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 4px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .card-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* FORMULÁRIOS */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .form-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-row.three {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-prefix,
+    .input-suffix {
+      position: absolute;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .input-prefix {
+      left: 12px;
+    }
+
+    .input-suffix {
+      right: 12px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: var(--ink);
+      background: var(--white);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .has-prefix input {
+      padding-left: 38px;
+    }
+
+    .has-suffix input {
+      padding-right: 34px;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.15);
+    }
+
+    small {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 5px;
+      line-height: 1.35;
+    }
+
+    /* PAINEL ESCURO DE KPIs — BRANDBOOK GRITY */
+    .kpi-panel {
+      background: var(--black);
+      color: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-dark);
+    }
+
+    .kpi-panel::before {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border: 1px solid rgba(255, 122, 0, 0.18);
+      border-radius: 50%;
+      right: -95px;
+      top: -95px;
+      pointer-events: none;
+    }
+
+    .kpi-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .kpi-client-tag {
+      font-size: 0.75rem;
+      color: #D4D4D4;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kpi-client-tag strong {
+      color: var(--white);
+    }
+
+    .kpi-block {
+      position: relative;
+      z-index: 1;
+    }
+
+    .kpi-label {
+      font-family: "Montserrat", sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.6px;
+      color: var(--muted-dark);
+    }
+
+    .kpi-value {
+      font-family: "Montserrat", sans-serif;
+      font-size: clamp(1.75rem, 2.6vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 4px 0 4px;
+      font-variant-numeric: tabular-nums;
+      color: var(--white);
+    }
+
+    .kpi-value.orange {
+      color: var(--orange);
+    }
+
+    .kpi-sub {
+      font-size: 0.83rem;
+      color: #C7C7C7;
+    }
+
+    .kpi-divider {
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255, 122, 0, 0.55) 0%, rgba(255, 255, 255, 0.1) 100%);
+      margin: 18px 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .kpi-mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .kpi-mini {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .kpi-mini span {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted-dark);
+      margin-bottom: 4px;
+    }
+
+    .kpi-mini strong {
+      font-family: "Montserrat", sans-serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--white);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* PILLS DE SAÚDE */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pill::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .pill-ok {
+      background: rgba(38, 155, 100, 0.18);
+      color: #6EE7B7;
+      border: 1px solid rgba(38, 155, 100, 0.35);
+    }
+
+    .pill-ok::before {
+      background: #34D399;
+    }
+
+    .pill-warn {
+      background: rgba(255, 122, 0, 0.2);
+      color: #FDBA74;
+      border: 1px solid rgba(255, 122, 0, 0.45);
+    }
+
+    .pill-warn::before {
+      background: var(--orange);
+    }
+
+    .pill-danger {
+      background: rgba(217, 91, 77, 0.22);
+      color: #FCA5A5;
+      border: 1px solid rgba(217, 91, 77, 0.45);
+    }
+
+    .pill-danger::before {
+      background: var(--danger-accent);
+    }
+
+    /* BARRA VISUAL DE COMPOSIÇÃO */
+    .composition-bar-wrap {
+      margin-bottom: 18px;
+    }
+
+    .composition-bar {
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: var(--gray);
+      margin-bottom: 10px;
+    }
+
+    .seg-cost {
+      background: var(--ink);
+      transition: width 0.25s ease;
+    }
+
+    .seg-tax {
+      background: #9CA3AF;
+      transition: width 0.25s ease;
+    }
+
+    .seg-profit {
+      background: var(--orange);
+      transition: width 0.25s ease;
+    }
+
+    .composition-legend {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+    }
+
+    /* TABELA FINANCEIRA */
+    .breakdown-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .breakdown-table td {
+      padding: 9px 0;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .breakdown-table td:last-child {
+      text-align: right;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .breakdown-table tr.highlight td {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .breakdown-table tr.total td {
+      border-top: 2px solid var(--ink);
+      border-bottom: none;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: var(--ink);
+      padding-top: 12px;
+    }
+
+    .breakdown-table tr.total td:last-child {
+      color: var(--orange);
+    }
+
+    /* ALERTA DE PAYBACK / SUBSÍDIO */
+    .insight-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--orange-tint);
+      border-left: 4px solid var(--orange);
+      font-size: 0.8rem;
+      color: var(--ink);
+      display: none;
+    }
+
+    .insight-box.visible {
+      display: block;
+    }
+
+    .insight-box strong {
+      color: var(--orange-hover);
+    }
+
+    /* BOTÕES — LARANJA PARA AÇÕES PRIORITÁRIAS */
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      cursor: pointer;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-family: "Montserrat", "Inter", sans-serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: -0.01em;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .btn-primary {
+      background: var(--orange);
+      color: var(--white);
+      flex: 1;
+    }
+
+    .btn-primary:hover {
+      background: var(--orange-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-dark {
+      background: var(--black);
+      color: var(--white);
+    }
+
+    .btn-dark:hover {
+      background: #262626;
+    }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--ink);
+      background: var(--paper);
+    }
+
+    .btn-topbar {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
+    .btn-topbar:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-topbar-accent {
+      background: var(--orange);
+      color: var(--white);
+      border-color: var(--orange);
+    }
+
+    .btn-topbar-accent:hover {
+      background: var(--orange-hover);
+    }
+
+    /* PREVIEW DA PROPOSTA */
+    .proposal-wrap {
+      margin-top: 16px;
+    }
+
+    .proposal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .proposal-header span {
+      font-family: "Montserrat", sans-serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .proposal-preview {
+      background: var(--paper);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-size: 0.81rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--orange);
+      color: var(--ink);
+      font-family: "Inter", sans-serif;
+    }
+
+    /* FOOTER INSTITUCIONAL */
+    .footer {
+      margin-top: 38px;
+      background: var(--black);
+      color: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 28px 34px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-brand strong {
+      font-family: "Montserrat", sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--orange);
+      letter-spacing: -0.02em;
+    }
+
+    .footer-brand p {
+      margin: 4px 0 0;
+      font-size: 0.82rem;
+      color: #A3A3A3;
+    }
+
+    .footer-note {
+      font-size: 0.74rem;
+      color: #888;
+      text-align: right;
+    }
+
+    /* TOAST DE FEEDBACK */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--black);
+      color: var(--white);
+      border-left: 4px solid var(--orange);
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* VISÃO DE PROPOSTA PARA IMPRESSÃO / PDF DO CLIENTE (OCULTA NA TELA) */
+    .print-proposal {
+      display: none;
+    }
+
+    /* RESPONSIVIDADE */
+    @media (max-width: 980px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 26px 24px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sticky-col {
+        position: static;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 18px 14px 48px;
+      }
+
+      .form-row,
+      .form-row.three,
+      .kpi-mini-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 18px;
+      }
+
+      .brand-divider,
+      .brand-context {
+        display: none;
+      }
+
+      .footer-note {
+        text-align: left;
+      }
+    }
+
+    /* IMPRESSÃO — PROPOSTA COMERCIAL LIMPA PARA O CLIENTE (SEM CUSTOS INTERNOS) */
+    @media print {
+      @page {
+        margin: 14mm;
+        size: A4;
+      }
+
+      body {
+        background: #FFFFFF;
+        color: #171717;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .topbar,
+      .container,
+      .toast {
+        display: none !important;
+      }
+
+      .print-proposal {
+        display: block !important;
+        max-width: 100%;
+      }
+
+      .pp-header {
+        background: #101010;
+        color: #FFFFFF;
+        border-radius: 16px;
+        padding: 28px 30px;
+        margin-bottom: 22px;
+        border-bottom: 4px solid #FF7A00;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .pp-header-meta {
+        text-align: right;
+        font-size: 11px;
+        color: #CCCCCC;
+      }
+
+      .pp-header-meta strong {
+        display: block;
+        color: #FF7A00;
+        font-family: "Montserrat", sans-serif;
+        font-size: 12px;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+      }
+
+      .pp-client-box {
+        border: 1px solid #DEDEDB;
+        border-left: 5px solid #FF7A00;
+        border-radius: 12px;
+        padding: 18px 22px;
+        margin-bottom: 22px;
+        background: #F7F7F5;
+      }
+
+      .pp-client-box h2 {
+        margin: 4px 0 6px;
+        font-size: 20px;
+        color: #171717;
+      }
+
+      .pp-client-box p {
+        margin: 0;
+        font-size: 13px;
+        color: #555;
+      }
+
+      .pp-cards {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 22px;
+      }
+
+      .pp-card {
+        border: 1px solid #DEDEDB;
+        border-radius: 14px;
+        padding: 20px;
+      }
+
+      .pp-card.dark {
+        background: #101010;
+        color: #FFFFFF;
+        border-color: #101010;
+      }
+
+      .pp-card-label {
+        font-family: "Montserrat", sans-serif;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1.6px;
+        text-transform: uppercase;
+        color: #FF7A00;
+        margin-bottom: 6px;
+      }
+
+      .pp-card-value {
+        font-family: "Montserrat", sans-serif;
+        font-size: 26px;
+        font-weight: 800;
+        margin-bottom: 6px;
+      }
+
+      .pp-card-sub {
+        font-size: 12px;
+        color: #6E6E6E;
+      }
+
+      .pp-card.dark .pp-card-sub {
+        color: #C7C7C7;
+      }
+
+      .pp-section {
+        border: 1px solid #DEDEDB;
+        border-radius: 14px;
+        padding: 20px 22px;
+        margin-bottom: 18px;
+      }
+
+      .pp-section h3 {
+        margin: 0 0 12px;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        color: #171717;
+        border-bottom: 1px solid #DEDEDB;
+        padding-bottom: 8px;
+      }
+
+      .pp-list {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 13px;
+        color: #333;
+      }
+
+      .pp-list li {
+        margin-bottom: 7px;
+      }
+
+      .pp-footer {
+        margin-top: 26px;
+        padding-top: 14px;
+        border-top: 2px solid #171717;
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        color: #666;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR INSTITUCIONAL -->
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <!-- Logotipo Vetorial Oficial — Grity Studio -->
+        <svg viewBox="0 0 214 86" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Grity Studio">
+          <path d="M59.33 12.67A33 33 0 1 0 59.33 59.33L54.38 54.38A26 26 0 1 1 54.38 17.62Z" fill="#FF7A00" />
+          <polygon points="32.4,30 66.4,30 61.6,39 27.6,39" fill="#FF7A00" />
+          <text x="79" y="53" fill="#FF7A00" font-family="Montserrat, Inter, sans-serif" font-size="50" font-weight="800" letter-spacing="-2.8">Grity</text>
+          <text x="107" y="79" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, Inter, sans-serif" font-size="10.5" font-weight="500" letter-spacing="7.5">STUDIO</text>
+        </svg>
+        <div class="brand-divider"></div>
+        <div class="brand-context">
+          <span>Comercial &amp; Engenharia</span>
+          <strong>Calculadora de Precificação SaaS</strong>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn-topbar" onclick="saveCurrentScenario()">Salvar Cliente</button>
+        <button type="button" class="btn-topbar btn-topbar-accent" onclick="exportClientPDF()">Exportar Proposta PDF ↗</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-main">
+        <div class="eyebrow">Precificação Comercial · SaaS Sob Medida</div>
+        <h1>Tecnologia sob medida.<br><em>Propostas com margem protegida.</em></h1>
+        <p>Estruture o investimento inicial (Setup/MVP) e a recorrência mensal (Licenciamento, Infraestrutura e Suporte) para cada cliente da Grity Studio com clareza comercial e saúde financeira.</p>
+      </div>
+      <div class="hero-meta">
+        <div class="hero-meta-row">
+          <span>Cliente ativo</span>
+          <strong id="heroClientName" class="accent">Unica Import</strong>
+        </div>
+        <div class="hero-meta-row">
+          <span>Projeto / Produto</span>
+          <strong id="heroProjectName">Plataforma SaaS Sob Medida</strong>
+        </div>
+        <div class="hero-meta-row">
+          <span>Território</span>
+          <strong id="heroSegment">Estoque e operação</strong>
+        </div>
+        <div class="hero-meta-row">
+          <span>Validade da proposta</span>
+          <strong id="heroValidity">15 dias corridos</strong>
+        </div>
+      </div>
+      <div class="hero-diagonal"></div>
+    </section>
+
+    <!-- BARRA DE CLIENTES E CENÁRIOS -->
+    <section class="scenario-bar" aria-label="Cenários de clientes">
+      <div class="scenario-left">
+        <span class="scenario-label">Clientes &amp; Cenários</span>
+        <div class="scenario-pills" id="scenarioPills"></div>
+      </div>
+      <div class="scenario-actions">
+        <button type="button" class="btn-outline" onclick="startNewClient()">+ Novo Cliente</button>
+        <button type="button" class="btn-dark" onclick="saveCurrentScenario()">Salvar Alterações</button>
+      </div>
+    </section>
+
+    <div class="grid">
+      <!-- COLUNA ESQUERDA: PARÂMETROS -->
+      <div>
+        <!-- BLOCO 0: CONTEXTO DO CLIENTE -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-step">00 · Identificação</div>
+              <h2>Cliente &amp; Contexto do Projeto</h2>
+            </div>
+            <span class="card-badge">Personaliza a Proposta</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="clientName">Nome do Cliente / Empresa</label>
+              <input type="text" id="clientName" value="Unica Import" placeholder="Ex: Unica Import" />
+              <small>Usado no resumo comercial e na proposta em PDF</small>
+            </div>
+            <div class="form-group">
+              <label for="projectName">Nome do Projeto / Plataforma SaaS</label>
+              <input type="text" id="projectName" value="Plataforma SaaS Sob Medida" placeholder="Ex: Portal de Gestão Operacional" />
+              <small>Identificação da solução digital contratada</small>
+            </div>
+          </div>
+
+          <div class="form-row three">
+            <div class="form-group">
+              <label for="projectSegment">Território de Atuação</label>
+              <select id="projectSegment">
+                <option value="Estoque e operação" selected>Estoque e operação</option>
+                <option value="Importação e comércio exterior">Importação e comércio exterior</option>
+                <option value="Financeiro">Financeiro</option>
+                <option value="Tributário e fiscal">Tributário e fiscal</option>
+                <option value="Departamento pessoal">Departamento pessoal</option>
+                <option value="Gestão e negócios">Gestão e negócios</option>
+                <option value="Outro nicho sob medida">Outro nicho sob medida</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="deliveryWeeks">Prazo Estimado de Entrega</label>
+              <div class="input-wrap has-suffix">
+                <input type="number" id="deliveryWeeks" value="6" min="1" max="52" step="1" />
+                <span class="input-suffix">sem</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="validityDays">Validade da Proposta</label>
+              <div class="input-wrap has-suffix">
+                <input type="number" id="validityDays" value="15" min="3" max="90" step="1" />
+                <span class="input-suffix">dias</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- BLOCO 1: SETUP -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-step">01 · Implantação</div>
+              <h2>Investimento Inicial (Setup &amp; Desenvolvimento MVP)</h2>
+            </div>
+            <span class="card-badge">Projeto &amp; Engenharia</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="devHours">Horas Estimadas de Desenvolvimento</label>
+              <div class="input-wrap has-suffix">
+                <input type="number" id="devHours" value="80" min="1" step="1" />
+                <span class="input-suffix">h</span>
+              </div>
+              <small>Total de horas investidas + horas para entrega do MVP</small>
+            </div>
+            <div class="form-group">
+              <label for="hourlyRate">Valor da Hora Técnica</label>
+              <div class="input-wrap has-prefix">
+                <span class="input-prefix">R$</span>
+                <input type="number" id="hourlyRate" value="120" min="10" step="5" />
+              </div>
+              <small>Custo/hora de engenharia ou pró-labore técnico</small>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="complexity">Fator de Complexidade / Risco</label>
+              <select id="complexity">
+                <option value="1.00">1.00x — Escopo fechado e direto</option>
+                <option value="1.15" selected>1.15x — Padrão (+15% margem de segurança)</option>
+                <option value="1.30">1.30x — Alta customização / integrações ERP</option>
+                <option value="1.50">1.50x — Urgência ou regras críticas</option>
+              </select>
+              <small>Protege o prazo contra imprevistos técnicos e escopo</small>
+            </div>
+            <div class="form-group">
+              <label for="ipModel">Modelo de Propriedade Intelectual</label>
+              <select id="ipModel">
+                <option value="1.00" selected>Licença de Uso SaaS (Código Grity Studio)</option>
+                <option value="1.35">Cessão Exclusiva (+35% no Setup)</option>
+              </select>
+              <small>Define se a base tecnológica pode ser reutilizada em outros clientes</small>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="setupDiscount">Subsídio / Desconto Comercial no Setup</label>
+              <div class="input-wrap has-suffix">
+                <input type="number" id="setupDiscount" value="0" min="0" max="80" step="5" />
+                <span class="input-suffix">%</span>
+              </div>
+              <small>Abate parte do setup em troca de fidelidade contratual</small>
+            </div>
+            <div class="form-group">
+              <label for="installments">Parcelamento do Setup</label>
+              <div class="input-wrap has-suffix">
+                <input type="number" id="installments" value="2" min="1" max="12" step="1" />
+                <span class="input-suffix">x</span>
+              </div>
+              <small>Ex: 2x (50% na assinatura + 50% na entrega)</small>
+            </div>
+          </div>
+        </section>
+
+        <!-- BLOCO 2: RECORRÊNCIA -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-step">02 · Recorrência SaaS</div>
+              <h2>Mensalidade (Plataforma, Infraestrutura &amp; Suporte)</h2>
+            </div>
+            <span class="card-badge">MRR &amp; Sustentação</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="infraCost">Custo Mensal de Infraestrutura &amp; APIs</label>
+              <div class="input-wrap has-prefix">
+                <span class="input-prefix">R$</span>
+                <input type="number" id="infraCost" value="150" min="0" step="10" />
+              </div>
+              <small>Nuvem, banco de dados, backups, domínio e webhooks</small>
+            </div>
+            <div class="form-group">
+              <label for="supportHours">Horas Mensais de Suporte / Evolução</label>
+              <div class="input-wrap has-suffix">
+                <input type="number" id="supportHours" value="4" min="0" step="0.5" />
+                <span class="input-suffix">h</span>
+              </div>
+              <small>Franquia reservada para atendimento e melhorias contínuas</small>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="usersCount">Usuários / Unidades Ativas no Cliente</label>
+              <input type="number" id="usersCount" value="5" min="1" step="1" />
+              <small>Referência de ticket médio mensal por usuário</small>
+            </div>
+            <div class="form-group">
+              <label for="fidelityMonths">Prazo de Fidelidade Contratual</label>
+              <div class="input-wrap has-suffix">
+                <input type="number" id="fidelityMonths" value="12" min="1" max="36" step="1" />
+                <span class="input-suffix">m</span>
+              </div>
+              <small>Garante retorno financeiro caso o Setup seja subsidiado</small>
+            </div>
+          </div>
+        </section>
+
+        <!-- BLOCO 3: IMPOSTOS & MARGEM -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-step">03 · Governança Financeira</div>
+              <h2>Impostos &amp; Margem de Lucro Alvo (Mark-up Divisor)</h2>
+            </div>
+            <span class="card-badge">Uso Interno</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="taxRate">Alíquota de Impostos sobre NF</label>
+              <div class="input-wrap has-suffix">
+                <input type="number" id="taxRate" value="6.0" min="0" max="35" step="0.5" />
+                <span class="input-suffix">%</span>
+              </div>
+              <small>Ex: 6% (Simples Anexo III) ou 15,5% (Anexo V)</small>
+            </div>
+            <div class="form-group">
+              <label for="profitMargin">Margem de Lucro Líquida Alvo</label>
+              <div class="input-wrap has-suffix">
+                <input type="number" id="profitMargin" value="25.0" min="5" max="70" step="1" />
+                <span class="input-suffix">%</span>
+              </div>
+              <small>Margem líquida da Grity Studio após custos e impostos</small>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- COLUNA DIREITA: RESULTADOS E PROPOSTA -->
+      <aside class="sticky-col">
+        <!-- PAINEL ESCURO DE KPIs -->
+        <section class="kpi-panel" aria-live="polite">
+          <div class="kpi-top-row">
+            <div class="kpi-client-tag">
+              Proposta: <strong id="kpiClientBadge">Unica Import</strong>
+            </div>
+            <div id="healthBadge" class="pill pill-ok">Margem Saudável</div>
+          </div>
+
+          <div class="kpi-block">
+            <div class="kpi-label">Investimento Inicial (Setup)</div>
+            <div class="kpi-value orange" id="outSetup">R$ 0,00</div>
+            <div class="kpi-sub" id="outInstallments">À vista ou parcelado</div>
+          </div>
+
+          <div class="kpi-divider"></div>
+
+          <div class="kpi-block">
+            <div class="kpi-label">Mensalidade da Plataforma (SaaS)</div>
+            <div class="kpi-value" id="outMonthly">R$ 0,00 / mês</div>
+            <div class="kpi-sub" id="outPerUser">R$ 0,00 por usuário/mês</div>
+          </div>
+
+          <div class="kpi-mini-grid">
+            <div class="kpi-mini">
+              <span id="lblLtvMini">LTV (12 meses)</span>
+              <strong id="outLtvMini">R$ 0,00</strong>
+            </div>
+            <div class="kpi-mini">
+              <span>Lucro Líquido Est.</span>
+              <strong id="outProfitMini">R$ 0,00</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- COMPOSIÇÃO FINANCEIRA E PROPOSTA -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-step">04 · Diagnóstico Financeiro</div>
+              <h2>Composição da Receita &amp; LTV</h2>
+            </div>
+            <span class="card-badge" id="fidelityBadge">Ciclo 12m</span>
+          </div>
+
+          <!-- Gráfico de composição horizontal (Brandbook: gráficos objetivos) -->
+          <div class="composition-bar-wrap">
+            <div class="composition-bar" role="img" aria-label="Distribuição entre custo base, impostos e lucro líquido">
+              <div class="seg-cost" id="barCost" style="width: 69%"></div>
+              <div class="seg-tax" id="barTax" style="width: 6%"></div>
+              <div class="seg-profit" id="barProfit" style="width: 25%"></div>
+            </div>
+            <div class="composition-legend">
+              <span class="legend-item"><i class="legend-dot" style="background: var(--ink)"></i>Custo <span id="pctCost">69%</span></span>
+              <span class="legend-item"><i class="legend-dot" style="background: #9CA3AF"></i>Impostos <span id="pctTax">6%</span></span>
+              <span class="legend-item"><i class="legend-dot" style="background: var(--orange)"></i>Lucro <span id="pctProfit">25%</span></span>
+            </div>
+          </div>
+
+          <table class="breakdown-table">
+            <tr>
+              <td>Custo Base de Engenharia (Setup)</td>
+              <td id="tblBaseSetup">R$ 0,00</td>
+            </tr>
+            <tr>
+              <td>Custo Base Mensal (Infra + Suporte)</td>
+              <td id="tblBaseMonthly">R$ 0,00</td>
+            </tr>
+            <tr>
+              <td>Fator Mark-up Divisor (1 - Imp - Marg)</td>
+              <td id="tblDivisor">0,000</td>
+            </tr>
+            <tr>
+              <td id="lblTaxesRow">Impostos Estimados (Setup + 12m)</td>
+              <td id="tblTaxes">R$ 0,00</td>
+            </tr>
+            <tr class="highlight">
+              <td id="lblProfitRow">Lucro Líquido Estimado (12m)</td>
+              <td id="tblProfit">R$ 0,00</td>
+            </tr>
+            <tr class="total">
+              <td id="lblLtvRow">Valor Total do Contrato (LTV 12m)</td>
+              <td id="tblLtv">R$ 0,00</td>
+            </tr>
+          </table>
+
+          <div class="insight-box" id="subsidyInsight"></div>
+
+          <div class="actions">
+            <button type="button" class="btn-primary" onclick="copyProposal()">Copiar Resumo Comercial</button>
+            <button type="button" class="btn-outline" onclick="resetCurrent()">Resetar</button>
+          </div>
+
+          <div class="proposal-wrap">
+            <div class="proposal-header">
+              <span>Resumo pronto para WhatsApp / E-mail</span>
+            </div>
+            <div class="proposal-preview" id="proposalText"></div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- FOOTER INSTITUCIONAL -->
+    <footer class="footer">
+      <div class="footer-brand">
+        <strong>Grity Studio</strong>
+        <p>Tecnologia sob medida. Resultados que movem negócios.</p>
+      </div>
+      <div class="footer-note">
+        FERRAMENTA COMERCIAL INTERNA · BRANDBOOK V1.0<br />
+        Os cenários salvos ficam armazenados localmente neste navegador.
+      </div>
+    </footer>
+  </main>
+
+  <!-- DOCUMENTO DE PROPOSTA COMERCIAL PARA IMPRESSÃO / PDF (SEM CUSTOS INTERNOS) -->
+  <section class="print-proposal" aria-hidden="true">
+    <div class="pp-header">
+      <svg viewBox="0 0 214 86" height="44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M59.33 12.67A33 33 0 1 0 59.33 59.33L54.38 54.38A26 26 0 1 1 54.38 17.62Z" fill="#FF7A00" />
+        <polygon points="32.4,30 66.4,30 61.6,39 27.6,39" fill="#FF7A00" />
+        <text x="79" y="53" fill="#FF7A00" font-family="Montserrat, Inter, sans-serif" font-size="50" font-weight="800" letter-spacing="-2.8">Grity</text>
+        <text x="107" y="79" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, Inter, sans-serif" font-size="10.5" font-weight="500" letter-spacing="7.5">STUDIO</text>
+      </svg>
+      <div class="pp-header-meta">
+        <strong>Proposta Comercial</strong>
+        Emitida em <span id="ppDate">--/--/----</span><br />
+        Validade: <span id="ppValidity">15 dias corridos</span>
+      </div>
+    </div>
+
+    <div class="pp-client-box">
+      <div class="pp-card-label">Preparada exclusivamente para</div>
+      <h2 id="ppClientName">Unica Import</h2>
+      <p><strong id="ppProjectName">Plataforma SaaS Sob Medida</strong> · Território: <span id="ppSegment">Estoque e operação</span></p>
+    </div>
+
+    <div class="pp-cards">
+      <div class="pp-card dark">
+        <div class="pp-card-label">01 · Implantação &amp; Setup</div>
+        <div class="pp-card-value" id="ppSetup">R$ 0,00</div>
+        <div class="pp-card-sub" id="ppInstallments">Em 2x</div>
+      </div>
+      <div class="pp-card">
+        <div class="pp-card-label">02 · Mensalidade SaaS</div>
+        <div class="pp-card-value" id="ppMonthly">R$ 0,00 / mês</div>
+        <div class="pp-card-sub" id="ppPerUser">R$ 0,00 por usuário/mês</div>
+      </div>
+    </div>
+
+    <div class="pp-section">
+      <h3>Escopo Comercial &amp; Condições</h3>
+      <ul class="pp-list">
+        <li><strong>Entrega estimada do MVP:</strong> <span id="ppDelivery">6 semanas</span> a partir do alinhamento de kickoff.</li>
+        <li><strong>Sustentação mensal inclusa:</strong> hospedagem em nuvem, rotina de backups, monitoramento e franquia de <span id="ppSupport">4h/mês</span> para suporte e ajustes evolutivos.</li>
+        <li><strong>Capacidade referência:</strong> dimensionado inicialmente para <span id="ppUsers">5</span> usuários/unidades ativas.</li>
+        <li><strong>Modelo de licenciamento:</strong> <span id="ppIpModel">Licenciamento de uso em nuvem (SaaS)</span>.</li>
+        <li><strong>Vigência contratual sugerida:</strong> <span id="ppFidelity">12 meses</span>.</li>
+      </ul>
+    </div>
+
+    <div class="pp-section">
+      <h3>Como trabalhamos — Método Grity Studio</h3>
+      <ul class="pp-list">
+        <li><strong>Descobrir:</strong> mapeamento do cenário real da operação e definição clara de prioridades.</li>
+        <li><strong>Projetar:</strong> desenho da interface e fluxos sob medida para reduzir tarefas manuais.</li>
+        <li><strong>Construir:</strong> desenvolvimento incremental com validações próximas ao cliente.</li>
+        <li><strong>Evoluir:</strong> acompanhamento contínuo guiado por uso real e impacto no negócio.</li>
+      </ul>
+    </div>
+
+    <div class="pp-footer">
+      <div><strong>Grity Studio</strong> — Tecnologia sob medida. Resultados que movem negócios.</div>
+      <div>Documento comercial confidencial</div>
+    </div>
+  </section>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = 'grity_saas_pricing_scenarios_v1';
+
+    const BUILTIN_SCENARIOS = [
+      {
+        id: 'unica-import',
+        builtin: true,
+        label: 'Unica Import',
+        data: {
+          clientName: 'Unica Import',
+          projectName: 'Plataforma SaaS Sob Medida',
+          projectSegment: 'Importação e comércio exterior',
+          deliveryWeeks: 6,
+          validityDays: 15,
+          devHours: 80,
+          hourlyRate: 120,
+          complexity: '1.15',
+          ipModel: '1.00',
+          setupDiscount: 0,
+          installments: 2,
+          infraCost: 150,
+          supportHours: 4,
+          usersCount: 5,
+          fidelityMonths: 12,
+          taxRate: 6.0,
+          profitMargin: 25.0
+        }
+      },
+      {
+        id: 'mvp-enxuto',
+        builtin: true,
+        label: 'SaaS MVP Enxuto',
+        data: {
+          clientName: 'Novo Cliente (MVP)',
+          projectName: 'Sistema Web Operacional',
+          projectSegment: 'Gestão e negócios',
+          deliveryWeeks: 4,
+          validityDays: 15,
+          devHours: 50,
+          hourlyRate: 120,
+          complexity: '1.00',
+          ipModel: '1.00',
+          setupDiscount: 0,
+          installments: 2,
+          infraCost: 120,
+          supportHours: 3,
+          usersCount: 5,
+          fidelityMonths: 12,
+          taxRate: 6.0,
+          profitMargin: 25.0
+        }
+      },
+      {
+        id: 'enterprise-erp',
+        builtin: true,
+        label: 'SaaS Sob Medida + Integrações',
+        data: {
+          clientName: 'Cliente Corporativo',
+          projectName: 'Plataforma Integrada de Gestão',
+          projectSegment: 'Financeiro',
+          deliveryWeeks: 10,
+          validityDays: 15,
+          devHours: 140,
+          hourlyRate: 140,
+          complexity: '1.30',
+          ipModel: '1.00',
+          setupDiscount: 10,
+          installments: 3,
+          infraCost: 350,
+          supportHours: 8,
+          usersCount: 15,
+          fidelityMonths: 12,
+          taxRate: 6.0,
+          profitMargin: 28.0
+        }
+      }
+    ];
+
+    const FIELD_IDS = [
+      'clientName', 'projectName', 'projectSegment', 'deliveryWeeks', 'validityDays',
+      'devHours', 'hourlyRate', 'complexity', 'ipModel', 'setupDiscount', 'installments',
+      'infraCost', 'supportHours', 'usersCount', 'fidelityMonths', 'taxRate', 'profitMargin'
+    ];
+
+    let activeScenarioId = 'unica-import';
+    let toastTimer = null;
+
+    const fmtBRL = (value) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function loadSavedScenarios() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function persistSavedScenarios(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch {
+        showToast('Não foi possível salvar no armazenamento local.');
+      }
+    }
+
+    function getAllScenarios() {
+      const saved = loadSavedScenarios();
+      // Permite sobrescrever valores de cenários padrão se o usuário salvar com o mesmo id
+      const savedMap = new Map(saved.map((item) => [item.id, item]));
+      const mergedBuiltins = BUILTIN_SCENARIOS.map((item) =>
+        savedMap.has(item.id) ? { ...item, ...savedMap.get(item.id), builtin: true } : item
+      );
+      const customOnly = saved.filter((item) => !BUILTIN_SCENARIOS.some((b) => b.id === item.id));
+      return [...mergedBuiltins, ...customOnly];
+    }
+
+    function readFormData() {
+      const data = {};
+      FIELD_IDS.forEach((id) => {
+        const el = document.getElementById(id);
+        data[id] = el.type === 'number' ? parseFloat(el.value) || 0 : el.value;
+      });
+      return data;
+    }
+
+    function applyFormData(data) {
+      FIELD_IDS.forEach((id) => {
+        if (data[id] !== undefined) {
+          document.getElementById(id).value = data[id];
+        }
+      });
+      calculate();
+    }
+
+    function renderScenarioPills() {
+      const container = document.getElementById('scenarioPills');
+      container.innerHTML = '';
+      const scenarios = getAllScenarios();
+
+      scenarios.forEach((sc) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'scenario-chip' + (sc.id === activeScenarioId ? ' active' : '');
+        btn.onclick = () => selectScenario(sc.id);
+
+        const dot = document.createElement('span');
+        dot.className = 'dot';
+        btn.appendChild(dot);
+
+        const text = document.createElement('span');
+        text.textContent = sc.label;
+        btn.appendChild(text);
+
+        if (!sc.builtin) {
+          const rm = document.createElement('span');
+          rm.className = 'remove-saved';
+          rm.textContent = '×';
+          rm.title = 'Remover cliente salvo';
+          rm.onclick = (e) => {
+            e.stopPropagation();
+            deleteSavedScenario(sc.id);
+          };
+          btn.appendChild(rm);
+        }
+
+        container.appendChild(btn);
+      });
+    }
+
+    function selectScenario(id) {
+      const target = getAllScenarios().find((s) => s.id === id);
+      if (!target) return;
+      activeScenarioId = target.id;
+      applyFormData(target.data);
+      renderScenarioPills();
+    }
+
+    function startNewClient() {
+      activeScenarioId = 'custom-' + Date.now();
+      applyFormData({
+        clientName: '',
+        projectName: 'Plataforma SaaS Sob Medida',
+        projectSegment: 'Gestão e negócios',
+        deliveryWeeks: 6,
+        validityDays: 15,
+        devHours: 80,
+        hourlyRate: 120,
+        complexity: '1.15',
+        ipModel: '1.00',
+        setupDiscount: 0,
+        installments: 2,
+        infraCost: 150,
+        supportHours: 4,
+        usersCount: 5,
+        fidelityMonths: 12,
+        taxRate: 6.0,
+        profitMargin: 25.0
+      });
+      renderScenarioPills();
+      document.getElementById('clientName').focus();
+      showToast('Novo cenário iniciado. Preencha o cliente e clique em Salvar.');
+    }
+
+    function saveCurrentScenario() {
+      const data = readFormData();
+      const label = (data.clientName || '').trim() || 'Cliente sem nome';
+      const saved = loadSavedScenarios();
+      const existingIdx = saved.findIndex((s) => s.id === activeScenarioId);
+
+      const record = {
+        id: activeScenarioId,
+        builtin: BUILTIN_SCENARIOS.some((b) => b.id === activeScenarioId),
+        label,
+        data
+      };
+
+      if (existingIdx >= 0) {
+        saved[existingIdx] = record;
+      } else {
+        saved.push(record);
+      }
+
+      persistSavedScenarios(saved);
+      renderScenarioPills();
+      showToast(`Cenário "${label}" salvo com sucesso.`);
+    }
+
+    function deleteSavedScenario(id) {
+      const saved = loadSavedScenarios().filter((s) => s.id !== id);
+      persistSavedScenarios(saved);
+      if (activeScenarioId === id) {
+        selectScenario('unica-import');
+      } else {
+        renderScenarioPills();
+      }
+      showToast('Cenário removido.');
+    }
+
+    function resetCurrent() {
+      const builtin = BUILTIN_SCENARIOS.find((b) => b.id === activeScenarioId) || BUILTIN_SCENARIOS[0];
+      activeScenarioId = builtin.id;
+      applyFormData(builtin.data);
+      renderScenarioPills();
+      showToast(`Parâmetros restaurados para "${builtin.label}".`);
+    }
+
+    function calculate() {
+      const clientName = (document.getElementById('clientName').value || '').trim() || 'Cliente';
+      const projectName = (document.getElementById('projectName').value || '').trim() || 'Plataforma SaaS Sob Medida';
+      const projectSegment = document.getElementById('projectSegment').value;
+      const deliveryWeeks = Math.max(1, parseInt(document.getElementById('deliveryWeeks').value, 10) || 1);
+      const validityDays = Math.max(1, parseInt(document.getElementById('validityDays').value, 10) || 15);
+
+      const devHours = Math.max(0, parseFloat(document.getElementById('devHours').value) || 0);
+      const hourlyRate = Math.max(0, parseFloat(document.getElementById('hourlyRate').value) || 0);
+      const complexity = parseFloat(document.getElementById('complexity').value) || 1;
+      const ipModel = parseFloat(document.getElementById('ipModel').value) || 1;
+      const setupDiscountPct = Math.min(80, Math.max(0, parseFloat(document.getElementById('setupDiscount').value) || 0));
+      const setupDiscount = setupDiscountPct / 100;
+      const installments = Math.max(1, parseInt(document.getElementById('installments').value, 10) || 1);
+
+      const infraCost = Math.max(0, parseFloat(document.getElementById('infraCost').value) || 0);
+      const supportHours = Math.max(0, parseFloat(document.getElementById('supportHours').value) || 0);
+      const usersCount = Math.max(1, parseInt(document.getElementById('usersCount').value, 10) || 1);
+      const fidelityMonths = Math.max(1, parseInt(document.getElementById('fidelityMonths').value, 10) || 12);
+
+      const taxRate = Math.max(0, parseFloat(document.getElementById('taxRate').value) || 0) / 100;
+      const profitMargin = Math.max(0, parseFloat(document.getElementById('profitMargin').value) || 0) / 100;
+
+      const divisor = Math.max(0.15, 1 - taxRate - profitMargin);
+
+      // Setup
+      const baseSetupCost = devHours * hourlyRate * complexity * ipModel;
+      const fullSetupPrice = baseSetupCost / divisor;
+      const setupSubsidyValue = fullSetupPrice * setupDiscount;
+      const finalSetupPrice = fullSetupPrice - setupSubsidyValue;
+      const installmentVal = finalSetupPrice / installments;
+
+      // Recorrência Mensal
+      const baseMonthlyCost = infraCost + (supportHours * hourlyRate);
+      const monthlyPrice = baseMonthlyCost / divisor;
+      const perUserPrice = monthlyPrice / usersCount;
+      const monthlyNetProfit = monthlyPrice - baseMonthlyCost - (monthlyPrice * taxRate);
+
+      // LTV & Margem no Ciclo de Fidelidade
+      const totalRevenue = finalSetupPrice + (monthlyPrice * fidelityMonths);
+      const totalCost = baseSetupCost + (baseMonthlyCost * fidelityMonths);
+      const totalTaxes = totalRevenue * taxRate;
+      const netProfit = totalRevenue - totalCost - totalTaxes;
+      const realNetMargin = totalRevenue > 0 ? (netProfit / totalRevenue) * 100 : 0;
+
+      // Atualiza Hero e Badges de Cliente
+      document.getElementById('heroClientName').textContent = clientName;
+      document.getElementById('heroProjectName').textContent = projectName;
+      document.getElementById('heroSegment').textContent = projectSegment;
+      document.getElementById('heroValidity').textContent = `${validityDays} dias corridos`;
+      document.getElementById('kpiClientBadge').textContent = clientName;
+      document.getElementById('fidelityBadge').textContent = `Ciclo ${fidelityMonths}m`;
+      document.getElementById('lblLtvMini').textContent = `LTV (${fidelityMonths} meses)`;
+      document.getElementById('lblTaxesRow').textContent = `Impostos Estimados (Setup + ${fidelityMonths}m)`;
+      document.getElementById('lblProfitRow').textContent = `Lucro Líquido Estimado (${fidelityMonths}m)`;
+      document.getElementById('lblLtvRow').textContent = `Valor Total do Contrato (LTV ${fidelityMonths}m)`;
+
+      // Atualiza KPIs Principais
+      const installmentText = installments > 1
+        ? `Em ${installments}x de ${fmtBRL(installmentVal)}${setupDiscountPct > 0 ? ` (desconto de ${setupDiscountPct.toFixed(0)}%)` : ''}`
+        : `Pagamento único na contratação${setupDiscountPct > 0 ? ` (desconto de ${setupDiscountPct.toFixed(0)}%)` : ''}`;
+
+      document.getElementById('outSetup').textContent = fmtBRL(finalSetupPrice);
+      document.getElementById('outInstallments').textContent = installmentText;
+      document.getElementById('outMonthly').textContent = `${fmtBRL(monthlyPrice)} / mês`;
+      document.getElementById('outPerUser').textContent = `Equivalente a ${fmtBRL(perUserPrice)} por usuário/mês (${usersCount} ${usersCount === 1 ? 'usuário' : 'usuários'})`;
+      document.getElementById('outLtvMini').textContent = fmtBRL(totalRevenue);
+      document.getElementById('outProfitMini').textContent = `${fmtBRL(netProfit)} (${realNetMargin.toFixed(1)}%)`;
+
+      // Saúde da Margem
+      const badge = document.getElementById('healthBadge');
+      if (realNetMargin >= 20) {
+        badge.className = 'pill pill-ok';
+        badge.textContent = `Margem Saudável · ${realNetMargin.toFixed(1)}%`;
+      } else if (realNetMargin >= 12) {
+        badge.className = 'pill pill-warn';
+        badge.textContent = `Margem Comprimida · ${realNetMargin.toFixed(1)}%`;
+      } else {
+        badge.className = 'pill pill-danger';
+        badge.textContent = `Margem Crítica · ${realNetMargin.toFixed(1)}%`;
+      }
+
+      // Barra visual de composição
+      const costPct = totalRevenue > 0 ? Math.min(100, Math.max(0, (totalCost / totalRevenue) * 100)) : 0;
+      const taxPct = totalRevenue > 0 ? Math.min(100, Math.max(0, (totalTaxes / totalRevenue) * 100)) : 0;
+      const profitPct = totalRevenue > 0 ? Math.max(0, 100 - costPct - taxPct) : 0;
+
+      document.getElementById('barCost').style.width = `${costPct.toFixed(1)}%`;
+      document.getElementById('barTax').style.width = `${taxPct.toFixed(1)}%`;
+      document.getElementById('barProfit').style.width = `${profitPct.toFixed(1)}%`;
+      document.getElementById('pctCost').textContent = `${costPct.toFixed(1)}%`;
+      document.getElementById('pctTax').textContent = `${taxPct.toFixed(1)}%`;
+      document.getElementById('pctProfit').textContent = `${realNetMargin.toFixed(1)}%`;
+
+      // Tabela Financeira
+      document.getElementById('tblBaseSetup').textContent = fmtBRL(baseSetupCost);
+      document.getElementById('tblBaseMonthly').textContent = fmtBRL(baseMonthlyCost);
+      document.getElementById('tblDivisor').textContent = divisor.toFixed(3);
+      document.getElementById('tblTaxes').textContent = fmtBRL(totalTaxes);
+      document.getElementById('tblProfit').textContent = `${fmtBRL(netProfit)} (${realNetMargin.toFixed(1)}%)`;
+      document.getElementById('tblLtv').textContent = fmtBRL(totalRevenue);
+
+      // Insight de Subsídio / Payback
+      const insightEl = document.getElementById('subsidyInsight');
+      if (setupSubsidyValue > 0) {
+        const paybackMonths = monthlyNetProfit > 0 ? Math.ceil(setupSubsidyValue / monthlyNetProfit) : null;
+        insightEl.classList.add('visible');
+        insightEl.innerHTML = paybackMonths
+          ? `<strong>Subsídio no Setup de ${fmtBRL(setupSubsidyValue)}:</strong> recuperado em aproximadamente <strong>${paybackMonths} ${paybackMonths === 1 ? 'mês' : 'meses'}</strong> de recorrência líquida. Garanta fidelidade mínima acima desse prazo.`
+          : `<strong>Atenção ao subsídio de ${fmtBRL(setupSubsidyValue)}:</strong> a recorrência mensal atual não gera margem positiva suficiente para recuperar o desconto.`;
+      } else {
+        insightEl.classList.remove('visible');
+        insightEl.textContent = '';
+      }
+
+      // Texto de Proposta Comercial
+      const ipLabel = ipModel > 1
+        ? 'Cessão exclusiva de código-fonte'
+        : 'Licenciamento de uso em nuvem (SaaS)';
+
+      const proposalSummary =
+`PROPOSTA COMERCIAL — GRITY STUDIO
+Cliente: ${clientName}
+Projeto: ${projectName} (${projectSegment})
+
+• Implantação & Desenvolvimento (Setup): ${fmtBRL(finalSetupPrice)} — ${installmentText}
+• Mensalidade da Plataforma (SaaS): ${fmtBRL(monthlyPrice)}/mês (hospedagem em nuvem, backups e ${supportHours}h/mês de suporte)
+• Referência por usuário: ${fmtBRL(perUserPrice)}/usuário/mês (${usersCount} ${usersCount === 1 ? 'usuário' : 'usuários'})
+• Prazo estimado do MVP: ${deliveryWeeks} ${deliveryWeeks === 1 ? 'semana' : 'semanas'}
+• Modelo de licenciamento: ${ipLabel}
+• Vigência sugerida: ${fidelityMonths} meses | Validade da proposta: ${validityDays} dias
+
+Grity Studio — Tecnologia sob medida. Resultados que movem negócios.`;
+
+      document.getElementById('proposalText').textContent = proposalSummary;
+
+      // Atualiza Versão de Impressão / PDF (Visão Limpa para Cliente)
+      const today = new Date().toLocaleDateString('pt-BR');
+      document.getElementById('ppDate').textContent = today;
+      document.getElementById('ppValidity').textContent = `${validityDays} dias corridos`;
+      document.getElementById('ppClientName').textContent = clientName;
+      document.getElementById('ppProjectName').textContent = projectName;
+      document.getElementById('ppSegment').textContent = projectSegment;
+      document.getElementById('ppSetup').textContent = fmtBRL(finalSetupPrice);
+      document.getElementById('ppInstallments').textContent = installmentText;
+      document.getElementById('ppMonthly').textContent = `${fmtBRL(monthlyPrice)} / mês`;
+      document.getElementById('ppPerUser').textContent = `Referência de ${fmtBRL(perUserPrice)} por usuário/mês (${usersCount} ${usersCount === 1 ? 'usuário' : 'usuários'})`;
+      document.getElementById('ppDelivery').textContent = `${deliveryWeeks} ${deliveryWeeks === 1 ? 'semana' : 'semanas'}`;
+      document.getElementById('ppSupport').textContent = `${supportHours}h/mês`;
+      document.getElementById('ppUsers').textContent = String(usersCount);
+      document.getElementById('ppIpModel').textContent = ipLabel;
+      document.getElementById('ppFidelity').textContent = `${fidelityMonths} meses`;
+    }
+
+    function copyProposal() {
+      const text = document.getElementById('proposalText').textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('Resumo comercial copiado para a área de transferência!'))
+          .catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Resumo comercial copiado!');
+    }
+
+    function exportClientPDF() {
+      calculate();
+      window.print();
+    }
+
+    // Listeners e inicialização
+    FIELD_IDS.forEach((id) => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', calculate);
+      el.addEventListener('change', calculate);
+    });
+
+    selectScenario('unica-import');
+  </script>
+</body>
+</html>

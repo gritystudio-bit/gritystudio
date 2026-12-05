@@ -1,0 +1,331 @@
+# Catálogo Oficial de Etapas & Serviços — Grity Studio
+# Dev SaaS: precificação por horas de engenharia + mark-up divisor.
+# Consultoria: serviços baseados na Tabela Referencial ASSCON 2026 (horas técnicas, faixas fechadas e recorrência mensal),
+# todos com horas e valores editáveis dinamicamente por cliente.
+modules:
+  # ==================== FRENTE: DEV SAAS ====================
+  - code: M1
+    serviceLine: dev_saas
+    name: "Cadastros Base"
+    phase: "Fase 1"
+    category: "Núcleo"
+    defaultHours: 16
+    contractDescription: "Cadastro de clientes (CNPJ/CPF), produtos com código único e variações, representantes, condições de pagamento e dados bancários/PIX fixos da empresa. Importação inicial de cadastros base via planilha."
+
+  - code: M2
+    serviceLine: dev_saas
+    name: "Pedidos de Venda + PDF"
+    phase: "Fase 1"
+    category: "Comercial"
+    defaultHours: 22
+    contractDescription: "Emissão de pedidos com cálculo automático, alerta de item repetido, parcelas calculadas, fluxo de status, duplicação de pedidos e impressão em PDF seguindo o padrão operacional da CONTRATANTE."
+
+  - code: M4
+    serviceLine: dev_saas
+    name: "Contas a Receber"
+    phase: "Fase 1"
+    category: "Financeiro"
+    defaultHours: 18
+    contractDescription: "Geração de parcelas, painel de vencimentos (hoje, semana, em atraso), baixas totais/parciais, controle específico de cheques (carteira, depositado, compensado, devolvido) e saldo devedor por cliente."
+
+  - code: M5
+    serviceLine: dev_saas
+    name: "Lembrete de Cobrança"
+    phase: "Fase 1"
+    category: "Financeiro"
+    defaultHours: 12
+    contractDescription: "Regras configuráveis de aviso prévio/pós-vencimento, fila diária com geração de mensagem pronta para abertura manual no WhatsApp/e-mail e registro de histórico de envios."
+
+  - code: M11
+    serviceLine: dev_saas
+    name: "Usuários e Segurança"
+    phase: "Fase 1"
+    category: "Governança"
+    defaultHours: 12
+    contractDescription: "Controle de acesso por perfis (Administrador, Representante, Financeiro, Estoque/Expedição), trilha de auditoria e rotina de backup automático diário."
+
+  - code: M6
+    serviceLine: dev_saas
+    name: "Estoque e Movimentações"
+    phase: "Fase 2"
+    category: "Operação"
+    defaultHours: 24
+    contractDescription: "Entradas, saídas, reservas por pedido, inventário cíclico, saldo mínimo com alertas e rastreabilidade de lotes/movimentações."
+
+  - code: M7
+    serviceLine: dev_saas
+    name: "Devoluções e Trocas"
+    phase: "Fase 2"
+    category: "Operação"
+    defaultHours: 14
+    contractDescription: "Registro de devoluções totais ou parciais vinculadas a pedidos, geração de crédito em conta do cliente e estorno controlado de estoque."
+
+  - code: M8
+    serviceLine: dev_saas
+    name: "Encomendas e Compras"
+    phase: "Fase 2"
+    category: "Operação"
+    defaultHours: 18
+    contractDescription: "Gestão de encomendas sob demanda, vínculo com fornecedores, previsão de chegada e notificação de disponibilidade para faturamento."
+
+  - code: M9
+    serviceLine: dev_saas
+    name: "Calculadora de Preços e Margens"
+    phase: "Fase 2"
+    category: "Comercial"
+    defaultHours: 16
+    contractDescription: "Formação de preço de venda com custos de importação/frete, impostos, comissões e tabelas diferenciadas por faixa ou canal."
+
+  - code: M10
+    serviceLine: dev_saas
+    name: "Relatórios Gerenciais e BI"
+    phase: "Fase 3"
+    category: "Gestão"
+    defaultHours: 20
+    contractDescription: "Painéis executivos de faturamento, inadimplência, giro de produtos, ranking de representantes e exportação estruturada em Excel/CSV."
+
+  - code: M12
+    serviceLine: dev_saas
+    name: "Integrações API / ERP / Webhooks"
+    phase: "Fase 3"
+    category: "Integrações"
+    defaultHours: 28
+    contractDescription: "Conectores autenticados com ERP externo, webhooks de eventos críticos, fila de reprocessamento e monitoramento de falhas de sincronização."
+
+  # ==================== FRENTE: CONSULTORIA (TABELA ASSCON 2026) ====================
+  # 1. Consultoria Tributária
+  - code: CT1
+    serviceLine: consultoria
+    name: "Consultoria Tributária (Serviços Técnicos)"
+    phase: "1. Consultoria Tributária"
+    category: "Serviços Técnicos"
+    defaultHours: 4
+    pricingMode: hourly_table
+    defaultUnitPrice: 625
+    referenceRange: "ASSCON 2026 · R$ 625,00/hora"
+    contractDescription: "Orientação tributária especializada voltada ao cumprimento seguro das obrigações fiscais principais e acessórias."
+
+  - code: CT2
+    serviceLine: consultoria
+    name: "Consultoria por Hora Técnica (Reforma Tributária)"
+    phase: "1. Consultoria Tributária"
+    category: "Reforma Tributária"
+    defaultHours: 4
+    pricingMode: hourly_table
+    defaultUnitPrice: 275
+    referenceRange: "ASSCON 2026 · R$ 200,00 a R$ 350,00/hora"
+    tiers:
+      - label: "Operacional (R$ 200/h)"
+        unitPrice: 200
+        suggestedHours: 4
+      - label: "Intermediária (R$ 275/h)"
+        unitPrice: 275
+        suggestedHours: 4
+      - label: "Especialista (R$ 350/h)"
+        unitPrice: 350
+        suggestedHours: 4
+    contractDescription: "Apoio técnico e operacional, parametrização e esclarecimento de dúvidas fiscais relacionadas à Reforma Tributária (IBS/CBS)."
+
+  - code: CT3
+    serviceLine: consultoria
+    name: "Consultoria / Consultoria de Documentos"
+    phase: "1. Consultoria Tributária"
+    category: "Serviços Técnicos"
+    defaultHours: 4
+    pricingMode: hourly_table
+    defaultUnitPrice: 250
+    referenceRange: "ASSCON 2026 · Geral R$ 250/h | Documentos R$ 350/h"
+    tiers:
+      - label: "Orientação Contábil/Fiscal Geral (R$ 250/h)"
+        unitPrice: 250
+        suggestedHours: 4
+      - label: "Exame de Documentos Excepcional (R$ 350/h)"
+        unitPrice: 350
+        suggestedHours: 4
+    contractDescription: "Orientação contábil e fiscal geral (presencial ou online) ou exame aprofundado de documentos fiscais em condições excepcionais."
+
+  - code: CT4
+    serviceLine: consultoria
+    name: "Apuração Assistida IBS/CBS – Ano Piloto 2026"
+    phase: "1. Consultoria Tributária"
+    category: "Reforma Tributária"
+    defaultHours: 4
+    pricingMode: monthly_table
+    defaultUnitPrice: 1200
+    referenceRange: "ASSCON 2026 · R$ 500,00 a R$ 2.500,00/mês"
+    tiers:
+      - label: "Pequeno Porte (R$ 500/mês)"
+        unitPrice: 500
+        suggestedHours: 2
+      - label: "Médio Porte (R$ 1.200/mês)"
+        unitPrice: 1200
+        suggestedHours: 4
+      - label: "Grande Porte (R$ 2.500/mês)"
+        unitPrice: 2500
+        suggestedHours: 8
+    contractDescription: "Conferência mensal da apuração informativa de IBS/CBS (Ano Piloto 2026), conciliação DF-e × ERP, ajustes de parametrização e relatórios de inconsistências."
+
+  - code: CT5
+    serviceLine: consultoria
+    name: "Revisão Contratual Tributária (IBS/CBS)"
+    phase: "1. Consultoria Tributária"
+    category: "Reforma Tributária"
+    defaultHours: 3
+    pricingMode: fixed_table
+    defaultUnitPrice: 750
+    referenceRange: "ASSCON 2026 · R$ 300,00 a R$ 1.200,00 por contrato"
+    tiers:
+      - label: "Contrato Simples (R$ 300)"
+        unitPrice: 300
+        suggestedHours: 2
+      - label: "Contrato Padrão (R$ 750)"
+        unitPrice: 750
+        suggestedHours: 3
+      - label: "Contrato Complexo (R$ 1.200)"
+        unitPrice: 1200
+        suggestedHours: 5
+    contractDescription: "Ajuste de cláusulas fiscais e comerciais em contratos de fornecimento e prestação de serviços para adequação ao modelo IBS/CBS."
+
+  # 2. Revisão de Cadastro de Produtos
+  - code: CP1
+    serviceLine: consultoria
+    name: "Revisão e Parametrização Fiscal Completa"
+    phase: "2. Revisão de Cadastro de Produtos"
+    category: "Reforma Tributária"
+    defaultHours: 18
+    pricingMode: fixed_table
+    defaultUnitPrice: 5000
+    referenceRange: "ASSCON 2026 · ≤200: R$ 1,2k–2,5k | 200–1k: R$ 3k–7k | +1k: R$ 8k–20k"
+    tiers:
+      - label: "Até 200 itens (R$ 1.200–2.500)"
+        unitPrice: 1850
+        suggestedHours: 8
+      - label: "200 a 1.000 itens (R$ 3.000–7.000)"
+        unitPrice: 5000
+        suggestedHours: 18
+      - label: "Acima de 1.000 itens (R$ 8.000–20.000)"
+        unitPrice: 14000
+        suggestedHours: 40
+    contractDescription: "Revisão completa de NCM, CFOP, CST, CNAE e serviços, parametrização de itens no ERP, correção de regras fiscais e testes/validações para IBS/CBS."
+
+  - code: CP2
+    serviceLine: consultoria
+    name: "Classificação de Produtos – NCM"
+    phase: "2. Revisão de Cadastro de Produtos"
+    category: "Serviços Adicionais"
+    defaultHours: 2
+    pricingMode: fixed_table
+    defaultUnitPrice: 150
+    referenceRange: "ASSCON 2026 · Serv/Com: R$ 150 | Ind: R$ 200 | Multi: R$ 250"
+    tiers:
+      - label: "Serviço e Comércio (R$ 150)"
+        unitPrice: 150
+        suggestedHours: 2
+      - label: "Indústria (R$ 200)"
+        unitPrice: 200
+        suggestedHours: 3
+      - label: "Multissetorial (R$ 250)"
+        unitPrice: 250
+        suggestedHours: 4
+    contractDescription: "Manutenção e saneamento de classificações fiscais NCM no cadastro de produtos conforme o segmento de atuação da empresa."
+
+  - code: CP3
+    serviceLine: consultoria
+    name: "Parametrização de Sistemas"
+    phase: "2. Revisão de Cadastro de Produtos"
+    category: "Serviços Adicionais"
+    defaultHours: 4
+    pricingMode: fixed_table
+    defaultUnitPrice: 545
+    referenceRange: "ASSCON 2026 · Serv/Com/Ind: R$ 545 | Multissetorial: R$ 745"
+    tiers:
+      - label: "Serviço, Comércio e Indústria (R$ 545)"
+        unitPrice: 545
+        suggestedHours: 4
+      - label: "Multissetorial (R$ 745)"
+        unitPrice: 745
+        suggestedHours: 6
+    contractDescription: "Implantação e manutenção de parâmetros no sistema de gestão, contemplando regras fiscais e operacionais de emissão e apuração."
+
+  - code: CP4
+    serviceLine: consultoria
+    name: "Adequação Sistêmica e Treinamento ERP"
+    phase: "2. Revisão de Cadastro de Produtos"
+    category: "Reforma Tributária"
+    defaultHours: 12
+    pricingMode: fixed_table
+    defaultUnitPrice: 2500
+    referenceRange: "ASSCON 2026 · Básico: R$ 1,5k–3,5k | Interm: R$ 4k–8k | Avançado: R$ 10k–25k"
+    tiers:
+      - label: "Básico (R$ 1.500–3.500)"
+        unitPrice: 2500
+        suggestedHours: 10
+      - label: "Intermediário (R$ 4.000–8.000)"
+        unitPrice: 6000
+        suggestedHours: 22
+      - label: "Avançado (R$ 10.000–25.000)"
+        unitPrice: 17500
+        suggestedHours: 50
+    contractDescription: "Configuração do ERP para IBS/CBS, split payment e NFS-e Nacional, ajustes de leiautes, testes técnicos, treinamento das equipes e manual operacional."
+
+  # 3. Planejamento Tributário
+  - code: PT1
+    serviceLine: consultoria
+    name: "Planejamento Tributário (Serviços Técnicos)"
+    phase: "3. Planejamento Tributário"
+    category: "Serviços Técnicos"
+    defaultHours: 6
+    pricingMode: hourly_table
+    defaultUnitPrice: 760
+    referenceRange: "ASSCON 2026 · R$ 760,00/hora"
+    contractDescription: "Definição de estratégias lícitas para otimização da carga tributária, simulação comparativa de regimes e mapeamento de oportunidades fiscais."
+
+  - code: PT2
+    serviceLine: consultoria
+    name: "Diagnóstico de Impacto da Reforma Tributária"
+    phase: "3. Planejamento Tributário"
+    category: "Reforma Tributária"
+    defaultHours: 10
+    pricingMode: fixed_table
+    defaultUnitPrice: 2250
+    referenceRange: "ASSCON 2026 · Peq: R$ 600–1,2k | Méd: R$ 1,5k–3k | Grd: R$ 4k–8k"
+    tiers:
+      - label: "Pequenas empresas (R$ 600–1.200)"
+        unitPrice: 900
+        suggestedHours: 4
+      - label: "Médias empresas (R$ 1.500–3.000)"
+        unitPrice: 2250
+        suggestedHours: 10
+      - label: "Grandes empresas (R$ 4.000–8.000)"
+        unitPrice: 6000
+        suggestedHours: 22
+    contractDescription: "Análise do impacto da alíquota de referência (~26,5%) na margem, fluxo de caixa, riscos e oportunidades, incluindo estudo de créditos de transição (imobilizado e estoques)."
+
+  - code: PT3
+    serviceLine: consultoria
+    name: "Holding e Sucessão Patrimonial"
+    phase: "3. Planejamento Tributário"
+    category: "Serviços Técnicos"
+    defaultHours: 8
+    pricingMode: hourly_table
+    defaultUnitPrice: 760
+    referenceRange: "ASSCON 2026 · R$ 760,00/hora"
+    contractDescription: "Consultoria especializada em estruturação de holding, planejamento sucessório, governança familiar e proteção patrimonial."
+
+  - code: PT4
+    serviceLine: consultoria
+    name: "Constituição com Análise / Planejamento Fiscal"
+    phase: "3. Planejamento Tributário"
+    category: "Legalização & Fiscal"
+    defaultHours: 6
+    pricingMode: fixed_table
+    defaultUnitPrice: 950
+    referenceRange: "ASSCON 2026 · Lucro Presumido: R$ 950 | Lucro Real: R$ 1.200"
+    tiers:
+      - label: "Lucro Presumido + Análise Tributária (R$ 950)"
+        unitPrice: 950
+        suggestedHours: 6
+      - label: "Lucro Real + Planejamento Fiscal (R$ 1.200)"
+        unitPrice: 1200
+        suggestedHours: 8
+    contractDescription: "Abertura e constituição empresarial integrada com análise tributária (Lucro Presumido) ou planejamento fiscal completo (Lucro Real), excluídas taxas públicas."

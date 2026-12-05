@@ -1,0 +1,105 @@
+# Regras Financeiras e Parâmetros de Precificação — Grity Studio
+defaults:
+  hourlyRate: 120
+  hourlyExtraRate: 180
+  complexityFactor: 1.15
+  ipModel: saas_license
+  setupDiscountPct: 0
+  installments: 3
+  infraCost: 150
+  supportHours: 4
+  usersCount: 5
+  fidelityMonths: 12
+  taxRate: 6.0
+  profitMargin: 25.0
+  deliveryWeeks: 6
+  validityDays: 15
+  warrantyDays: 60
+  dueDay: 10
+
+serviceDefaults:
+  dev_saas:
+    hourlyRate: 120
+    hourlyExtraRate: 180
+    complexityFactor: 1.15
+    ipModel: saas_license
+    infraCost: 150
+    supportHours: 4
+    usersCount: 5
+    fidelityMonths: 12
+    deliveryWeeks: 6
+    defaultModuleCodes: ["M1", "M2", "M4", "M5", "M11"]
+  consultoria:
+    hourlyRate: 180
+    hourlyExtraRate: 350
+    complexityFactor: 1.00
+    ipModel: saas_license
+    infraCost: 0
+    supportHours: 0
+    usersCount: 1
+    fidelityMonths: 6
+    deliveryWeeks: 4
+    defaultModuleCodes: ["PT2", "CP1", "CT4"]
+
+limits:
+  minDivisor: 0.15
+  maxSetupDiscountPct: 80
+  maxTaxRate: 45
+  maxProfitMargin: 80
+
+healthThresholds:
+  healthyMinPct: 20
+  warningMinPct: 12
+
+complexityOptions:
+  - value: 1.00
+    label: "1.00x — Escopo fechado e base organizada"
+  - value: 1.15
+    label: "1.15x — Padrão (+15% margem de segurança)"
+  - value: 1.30
+    label: "1.30x — Alta complexidade / múltiplas frentes ou integrações"
+  - value: 1.50
+    label: "1.50x — Urgência ou regras críticas"
+
+ipModels:
+  - id: saas_license
+    multiplier: 1.00
+    label: "Licença de Uso SaaS (Código Grity Studio)"
+    contractSummary: "Licenciamento de uso em nuvem (SaaS)"
+  - id: exclusive_transfer
+    multiplier: 1.35
+    label: "Cessão Exclusiva (+35% no Setup)"
+    contractSummary: "Cessão exclusiva de código-fonte"
+
+taxPresets:
+  - label: "Simples Nacional — Anexo III (6%)"
+    rate: 6.0
+  - label: "Simples Nacional — Faixa 2 (11,2%)"
+    rate: 11.2
+  - label: "Simples Nacional — Anexo V (15,5%)"
+    rate: 15.5
+  - label: "Lucro Presumido (16,33%)"
+    rate: 16.33
+
+milestonePresets:
+  - id: three_steps
+    label: "40% Assinatura · 30% Etapa Intermediária · 30% Entrega Final"
+    milestones:
+      - label: "Assinatura do contrato"
+        percent: 40
+      - label: "Validação da etapa intermediária"
+        percent: 30
+      - label: "Entrega final e treinamento"
+        percent: 30
+  - id: two_steps
+    label: "50% Assinatura · 50% Entrega Final"
+    milestones:
+      - label: "Assinatura do contrato"
+        percent: 50
+      - label: "Entrega final e validação"
+        percent: 50
+  - id: upfront
+    label: "100% na Contratação"
+    milestones:
+      - label: "Assinatura do contrato"
+        percent: 100

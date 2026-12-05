@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modelo de Contrato Comercial — Desenvolvimento e Licenciamento SaaS</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --paper: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #1e3a8a;
+      --highlight-bg: #fef3c7;
+      --highlight-ink: #92400e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Georgia", "Times New Roman", serif;
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    .toolbar {
+      max-width: 900px;
+      margin: 0 auto 20px auto;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      font-family: system-ui, -apple-system, sans-serif;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .toolbar-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .toolbar h2 {
+      margin: 0;
+      font-size: 16px;
+      color: var(--accent);
+    }
+
+    .toolbar p {
+      margin: 2px 0 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn:hover {
+      opacity: 0.92;
+    }
+
+    .quick-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-group label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .field-group input,
+    .field-group select {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .contract-paper {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--paper);
+      padding: 48px 56px;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    .doc-header {
+      text-align: center;
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+
+    .doc-header .doc-tag {
+      font-family: system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .doc-header h1 {
+      margin: 0;
+      font-size: 19px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .doc-header .doc-sub {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    h2.clause-title {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 4px;
+      margin-top: 24px;
+      margin-bottom: 10px;
+      page-break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 10px 0;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin: 6px 0 12px 0;
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 5px;
+      text-align: justify;
+    }
+
+    .placeholder {
+      background: var(--highlight-bg);
+      color: var(--highlight-ink);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 16px 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12.5px;
+    }
+
+    .summary-table th,
+    .summary-table td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    .summary-table th {
+      background: #f8fafc;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .parties-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .signatures {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      margin-top: 48px;
+      page-break-inside: avoid;
+    }
+
+    .sig-block {
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .sig-line {
+      border-top: 1px solid var(--ink);
+      margin-bottom: 6px;
+      padding-top: 6px;
+      font-weight: 700;
+    }
+
+    .witnesses {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      margin-top: 36px;
+      page-break-inside: avoid;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+        font-size: 12pt;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .contract-paper {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+        max-width: 100%;
+      }
+
+      .placeholder {
+        background: transparent;
+        color: inherit;
+        padding: 0;
+        font-family: inherit;
+        font-size: inherit;
+      }
+
+      @page {
+        size: A4;
+        margin: 20mm 18mm;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <div class="toolbar-header">
+      <div>
+        <h2>Gerador de Contrato Comercial — Modelo Editável</h2>
+        <p>Preencha os campos abaixo para atualizar o contrato em tempo real ou clique diretamente no texto para editar. Use "Imprimir / Salvar PDF" para gerar o documento final.</p>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="btn" onclick="toggleEditable()">Alternar Edição Direta</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir / Salvar PDF</button>
+      </div>
+    </div>
+
+    <div class="quick-fields">
+      <div class="field-group">
+        <label for="f-contratante">Contratante (Razão Social)</label>
+        <input id="f-contratante" type="text" value="Unica Comercio Atacadista de Artigos Para Decoracao LTDA" oninput="syncField('contratante', this.value)" />
+      </div>
+      <div class="field-group">
+        <label for="f-contratante-cnpj">CNPJ Contratante</label>
+        <input id="f-contratante-cnpj" type="text" value="21.489.755/0001-71" oninput="syncField('contratanteCnpj', this.value)" />
+      </div>
+      <div class="field-group">
+        <label for="f-contratada">Contratada (Desenvolvedor/Empresa)</label>
+        <input id="f-contratada" type="text" value="[RAZÃO SOCIAL DA CONTRATADA]" oninput="syncField('contratada', this.value)" />
+      </div>
+      <div class="field-group">
+        <label for="f-contratada-doc">CNPJ/CPF Contratada</label>
+        <input id="f-contratada-doc" type="text" value="[CNPJ OU CPF DA CONTRATADA]" oninput="syncField('contratadaDoc', this.value)" />
+      </div>
+      <div class="field-group">
+        <label for="f-fase">Escopo Contratado</label>
+        <select id="f-fase" onchange="syncField('escopoFase', this.value)">
+          <option value="Fase 1 — Núcleo de Vendas (M1, M2, M4, M5 e M11)">Fase 1 — Núcleo de Vendas</option>
+          <option value="Fases 1 e 2 — Núcleo de Vendas, Estoque e Operação">Fases 1 e 2</option>
+          <option value="Projeto Completo — Fases 1, 2 e 3">Projeto Completo (Fases 1, 2 e 3)</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label for="f-implantacao">Valor da Implantação (R$)</label>
+        <input id="f-implantacao" type="text" value="R$ [VALOR_IMPLANTACAO]" oninput="syncField('valorImplantacao', this.value)" />
+      </div>
+      <div class="field-group">
+        <label for="f-mensalidade">Mensalidade SaaS (R$)</label>
+        <input id="f-mensalidade" type="text" value="R$ [VALOR_MENSALIDADE]" oninput="syncField('valorMensalidade', this.value)" />
+      </div>
+      <div class="field-group">
+        <label for="f-prazo">Prazo Estimado</label>
+        <input id="f-prazo" type="text" value="5 a 7 semanas" oninput="syncField('prazoFase', this.value)" />
+      </div>
+      <div class="field-group">
+        <label for="f-foro">Comarca / Foro</label>
+        <input id="f-foro" type="text" value="[CIDADE/UF]" oninput="syncField('foro', this.value)" />
+      </div>
+      <div class="field-group">
+        <label for="f-data">Data do Contrato</label>
+        <input id="f-data" type="text" value="29 de novembro de 2026" oninput="syncField('dataContrato', this.value)" />
+      </div>
+    </div>
+  </div>
+
+  <main id="contract-document" class="contract-paper" contenteditable="false">
+    <header class="doc-header">
+      <div class="doc-tag">Instrumento Particular de Prestação de Serviços e Licenciamento de Software</div>
+      <h1>Contrato de Desenvolvimento Sob Medida, Implantação e Sustentação SaaS</h1>
+      <div class="doc-sub">Sistema de Controle de Pedidos, Vendas e Contas a Receber · Referência: Proposta Comercial 2026</div>
+    </header>
+
+    <section class="parties-box">
+      <p>
+        <strong>CONTRATANTE:</strong> <span class="placeholder" data-bind="contratante">Unica Comercio Atacadista de Artigos Para Decoracao LTDA</span>,
+        pessoa jurídica de direito privado, inscrita no CNPJ sob o nº
+        <span class="placeholder" data-bind="contratanteCnpj">21.489.755/0001-71</span>, com sede na
+        <span class="placeholder">Rua Carlos Seara, 330, Vila Operária, Itajaí - SC, CEP 88303-200</span>, neste ato representada na forma de seu contrato social por
+        <span class="placeholder">[NOME DO REPRESENTANTE LEGAL]</span>, portador(a) do CPF nº
+        <span class="placeholder">[CPF DO REPRESENTANTE]</span>.
+      </p>
+      <p style="margin-bottom: 0;">
+        <strong>CONTRATADA:</strong> <span class="placeholder" data-bind="contratada">[RAZÃO SOCIAL DA CONTRATADA]</span>,
+        inscrita no CNPJ/CPF sob o nº <span class="placeholder" data-bind="contratadaDoc">[CNPJ OU CPF DA CONTRATADA]</span>,
+        com endereço na <span class="placeholder">[ENDEREÇO DA CONTRATADA]</span>, representada por
+        <span class="placeholder">[NOME DO RESPONSÁVEL TÉCNICO/LEGAL]</span>, e-mail
+        <span class="placeholder">[E-MAIL DE CONTATO]</span>.
+      </p>
+    </section>
+
+    <p>
+      As partes acima qualificadas celebram o presente Contrato de Prestação de Serviços de Desenvolvimento, Implantação e Licenciamento de Uso de Software em Nuvem (SaaS), que se regerá pelas cláusulas e condições a seguir estipuladas.
+    </p>
+
+    <h2 class="clause-title">Cláusula 1ª — Do Objeto</h2>
+    <p>
+      1.1. O presente contrato tem por objeto o desenvolvimento sob medida, configuração, migração inicial de cadastros, implantação em nuvem e sustentação contínua do <strong>Sistema Web de Controle de Pedidos e Vendas</strong>, doravante denominado simplesmente <strong>SISTEMA</strong>, contemplando o escopo contratado de:
+      <strong><span class="placeholder" data-bind="escopoFase">Fase 1 — Núcleo de Vendas (M1, M2, M4, M5 e M11)</span></strong>.
+    </p>
+    <p>
+      1.2. O SISTEMA destina-se à operação exclusiva de 1 (um) CNPJ da CONTRATANTE, em idioma Português (Brasil) e moeda Real (BRL), acessado via navegador web responsivo (computador, tablet e smartphone).
+    </p>
+    <p>
+      1.3. <strong>Exclusões expressas:</strong> Não fazem parte deste objeto emissão de notas fiscais eletrônicas (NF-e, NFC-e, NFS-e, SPED), integração com marketplaces, frente de caixa (PDV), conciliação bancária automatizada, emissão de boletos bancários registrados ou aplicativo móvel nativo. Os campos de Nota Fiscal no sistema possuem caráter exclusivamente informativo/gerencial.
+    </p>
+
+    <h2 class="clause-title">Cláusula 2ª — Do Escopo Técnico Contratado</h2>
+    <table class="summary-table">
+      <thead>
+        <tr>
+          <th>Módulo</th>
+          <th>Fase</th>
+          <th>Principais Entregas</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>M1. Cadastros Base</strong></td>
+          <td>Fase 1</td>
+          <td>Cadastro de clientes (CNPJ/CPF), produtos com código único e variações, representantes, condições de pagamento e dados bancários/PIX fixos da empresa. Importação inicial de cadastros base via planilha.</td>
+        </tr>
+        <tr>
+          <td><strong>M2. Pedidos de Venda + PDF</strong></td>
+          <td>Fase 1</td>
+          <td>Emissão de pedidos com cálculo automático, alerta de item repetido, parcelas calculadas, fluxo de status, duplicação de pedidos e impressão em PDF seguindo o layout atual da planilha da CONTRATANTE.</td>
+        </tr>
+        <tr>
+          <td><strong>M4. Contas a Receber</strong></td>
+          <td>Fase 1</td>
+          <td>Geração de parcelas, painel de vencimentos (hoje, semana, em atraso), baixas totais/parciais, controle específico de cheques (carteira, depositado, compensado, devolvido) e saldo devedor por cliente.</td>
+        </tr>
+        <tr>
+          <td><strong>M5. Lembrete de Cobrança</strong></td>
+          <td>Fase 1</td>
+          <td>Regras configuráveis de aviso prévio/pós-vencimento, fila diária com geração de mensagem pronta para abertura manual no WhatsApp/e-mail e registro de histórico de envios.</td>
+        </tr>
+        <tr>
+          <td><strong>M11. Usuários e Segurança</strong></td>
+          <td>Fase 1</td>
+          <td>Controle de acesso por perfis (Administrador, Representante, Financeiro, Estoque/Expedição), trilha de auditoria e rotina de backup automático diário.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      2.1. Módulos pertencentes às Fases 2 (Estoque, Devoluções, Encomendas, Calculadora de Preços) e 3 (Ordens de Serviço, Relatórios Gerenciais) poderão ser contratados mediante aditivo contratual ou nova ordem de serviço com orçamento específico.
+    </p>
+
+    <h2 class="clause-title">Cláusula 3ª — Dos Prazos, Homologação e Mudanças de Escopo</h2>
+    <p>
+      3.1. O prazo estimado para conclusão e disponibilização da etapa contratada é de <strong><span class="placeholder" data-bind="prazoFase">5 a 7 semanas</span></strong>, contados a partir da compensação da parcela inicial e do recebimento completo dos materiais de responsabilidade da CONTRATANTE (logotipo, dados bancários e planilhas organizadas).
+    </p>
+    <p>
+      3.2. A CONTRATANTE deverá designar um responsável único para validar as entregas parciais e finais em até <strong>2 (dois) dias úteis</strong> após cada notificação da CONTRATADA. Eventuais atrasos na validação prorrogarão proporcionalmente o cronograma final.
+    </p>
+    <p>
+      3.3. Solicitações de alterações, novas telas ou regras de negócio não descritas na Cláusula 2ª serão classificadas como fora de escopo e executadas somente após aprovação de orçamento complementar à base de <span class="placeholder">R$ [VALOR_HORA]/hora</span>.
+    </p>
+
+    <h2 class="clause-title">Cláusula 4ª — Dos Valores e Condições de Pagamento</h2>
+    <p>
+      4.1. <strong>Implantação e Desenvolvimento (pagamento único):</strong> Pela criação, configuração e implantação do escopo contratado, a CONTRATANTE pagará à CONTRATADA o valor total de <strong><span class="placeholder" data-bind="valorImplantacao">R$ [VALOR_IMPLANTACAO]</span></strong>, dividido conforme os seguintes marcos:
+    </p>
+    <ul>
+      <li><strong>40% (quarenta por cento)</strong> na assinatura deste instrumento;</li>
+      <li><strong>30% (trinta por cento)</strong> na entrega para homologação do módulo principal de Pedidos e Cadastros;</li>
+      <li><strong>30% (trinta por cento)</strong> na publicação em produção e treinamento inicial da equipe.</li>
+    </ul>
+    <p>
+      4.2. <strong>Mensalidade de Sustentação e Infraestrutura (SaaS):</strong> A partir da entrada do SISTEMA em ambiente de produção, a CONTRATANTE pagará mensalmente o valor de <strong><span class="placeholder" data-bind="valorMensalidade">R$ [VALOR_MENSALIDADE]</span></strong>, com vencimento todo dia <span class="placeholder">[DIA_VENCIMENTO]</span> de cada mês, contemplando:
+    </p>
+    <ul>
+      <li>Hospedagem em nuvem com certificado de segurança HTTPS e banco de dados gerenciado;</li>
+      <li>Backup automático diário e monitoramento de disponibilidade;</li>
+      <li>Correções de eventuais instabilidades ou defeitos de funcionamento;</li>
+      <li>Suporte técnico via WhatsApp e e-mail em horário comercial (segunda a sexta-feira, das 09h às 18h) e até <span class="placeholder">[2]</span> horas mensais não cumulativas para pequenos ajustes operacionais.</li>
+    </ul>
+    <p>
+      4.3. <strong>Custos de Terceiros:</strong> Taxas de registro/renovação de domínio próprio, contratação de API oficial do WhatsApp (Meta ou provedor homologado) para envios 100% automatizados, disparos de SMS ou serviços externos solicitados pela CONTRATANTE serão repassados pelo custo real ou contratados diretamente em nome da CONTRATANTE.
+    </p>
+    <p>
+      4.4. <strong>Reajuste e Atraso:</strong> O valor da mensalidade será reajustado anualmente pelo índice IPCA (ou IGP-M, prevalecendo o que melhor refletir a variação de custos, nunca negativo). O atraso no pagamento acarretará multa moratória de 2% (dois por cento) e juros de 1% (um por cento) ao mês, pro rata die; atrasos superiores a 15 (quinze) dias autorizam a suspensão preventiva do acesso até a regularização.
+    </p>
+
+    <h2 class="clause-title">Cláusula 5ª — Das Responsabilidades das Partes</h2>
+    <p>
+      5.1. <strong>Obrigações da CONTRATADA:</strong> Desenvolver o sistema conforme boas práticas de segurança, realizar testes funcionais, publicar em nuvem, executar a importação inicial dos cadastros fornecidos em padrão tabular organizado, ministrar treinamento remoto de até 2 (duas) horas por perfil de usuário e corrigir sem custo falhas de programação durante o período de garantia.
+    </p>
+    <p>
+      5.2. <strong>Obrigações da CONTRATANTE:</strong> Fornecer tempestivamente informações, logotipo, dados bancários/PIX e planilhas limpas de clientes e produtos; validar entregas dentro do prazo acordado; manter sob sigilo as credenciais de acesso dos usuários; e validar com seu contador eventuais procedimentos fiscais relacionados aos valores informados de Nota Fiscal.
+    </p>
+
+    <h2 class="clause-title">Cláusula 6ª — Da Garantia</h2>
+    <p>
+      6.1. A CONTRATADA concede garantia de <strong>60 (sessenta) dias corridos</strong> a contar da entrega em produção de cada fase contratada para correção gratuita de eventuais defeitos (bugs) decorrentes de código-fonte ou discrepância com o escopo aprovado. Alterações de regras de negócio após a aprovação não se enquadram como garantia.
+    </p>
+
+    <h2 class="clause-title">Cláusula 7ª — Propriedade dos Dados, Exportação e Licença de Uso</h2>
+    <p>
+      7.1. <strong>Propriedade dos Dados:</strong> Todos os dados comerciais, cadastros de clientes, produtos, pedidos e lançamentos financeiros inseridos no SISTEMA são de propriedade exclusiva da CONTRATANTE, que poderá exportá-los integralmente em formato Excel/CSV a qualquer momento através das funcionalidades nativas da plataforma.
+    </p>
+    <p>
+      7.2. <strong>Propriedade Intelectual do Software:</strong> A arquitetura, código-fonte, componentes visuais e infraestrutura base desenvolvida pela CONTRATADA constituem propriedade intelectual da CONTRATADA, sendo concedida à CONTRATANTE licença de uso exclusiva para sua operação interna enquanto vigente a assinatura de sustentação (ou conforme termo específico de transferência de código, caso contratado à parte).
+    </p>
+
+    <h2 class="clause-title">Cláusula 8ª — Confidencialidade e Proteção de Dados (LGPD)</h2>
+    <p>
+      8.1. As partes comprometem-se a manter estrito sigilo sobre informações comerciais, financeiras, estratégicas e dados pessoais tratados no SISTEMA, em conformidade com a Lei nº 13.709/2018 (LGPD).
+    </p>
+    <p>
+      8.2. Para fins da LGPD, a CONTRATANTE atua como Controladora dos dados inseridos de seus clientes e representantes, e a CONTRATADA atua como Operadora, tratando tais informações exclusivamente para hospedagem, segurança e suporte técnico previstos neste contrato.
+    </p>
+
+    <h2 class="clause-title">Cláusula 9ª — Vigência e Rescisão</h2>
+    <p>
+      9.1. A etapa de desenvolvimento vigora até a entrega e aceitação da fase contratada. A assinatura mensal de sustentação possui vigência indeterminada, podendo ser rescindida por qualquer das partes mediante aviso prévio por escrito com antecedência mínima de <strong>30 (trinta) dias</strong>, sem multa após a conclusão da implantação.
+    </p>
+    <p>
+      9.2. Em caso de rescisão durante a fase de desenvolvimento por iniciativa imotivada da CONTRATANTE, os valores referentes às horas já executadas e marcos entregues até a data do pedido permanecerão devidos.
+    </p>
+    <p>
+      9.3. Encerrado o contrato, a CONTRATADA manterá os dados disponíveis para exportação pela CONTRATANTE pelo prazo de 30 (trinta) dias corridos, procedendo à eliminação segura após esse período.
+    </p>
+
+    <h2 class="clause-title">Cláusula 10ª — Do Foro</h2>
+    <p>
+      10.1. Fica eleito o foro da Comarca de <strong><span class="placeholder" data-bind="foro">[CIDADE/UF]</span></strong>, com renúncia expressa a qualquer outro, por mais privilegiado que seja, para dirimir quaisquer dúvidas ou controvérsias oriundas deste contrato.
+    </p>
+
+    <p style="margin-top: 24px;">
+      E, por estarem justas e contratadas, as partes assinam o presente instrumento em 2 (duas) vias de igual teor e forma (ou por assinatura eletrônica com validade jurídica), na presença das testemunhas abaixo.
+    </p>
+
+    <p style="margin-top: 18px; text-align: right;">
+      <span class="placeholder" data-bind="foro">[CIDADE/UF]</span>, <span class="placeholder" data-bind="dataContrato">29 de novembro de 2026</span>.
+    </p>
+
+    <div class="signatures">
+      <div class="sig-block">
+        <div class="sig-line"><span data-bind="contratante">Única Comércio Ltda.</span></div>
+        <div>CONTRATANTE</div>
+        <div>CNPJ: <span data-bind="contratanteCnpj">21.489.755/0001-71</span></div>
+      </div>
+      <div class="sig-block">
+        <div class="sig-line"><span data-bind="contratada">[RAZÃO SOCIAL DA CONTRATADA]</span></div>
+        <div>CONTRATADA</div>
+        <div>CNPJ/CPF: <span data-bind="contratadaDoc">[CNPJ OU CPF DA CONTRATADA]</span></div>
+      </div>
+    </div>
+
+    <div class="witnesses">
+      <div class="sig-block">
+        <div class="sig-line">Testemunha 1</div>
+        <div>Nome: ______________________________</div>
+        <div>CPF: _______________________________</div>
+      </div>
+      <div class="sig-block">
+        <div class="sig-line">Testemunha 2</div>
+        <div>Nome: ______________________________</div>
+        <div>CPF: _______________________________</div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function syncField(key, value) {
+      const elements = document.querySelectorAll('[data-bind="' + key + '"]');
+      elements.forEach((el) => {
+        el.textContent = value || '[' + key.toUpperCase() + ']';
+      });
+    }
+
+    function toggleEditable() {
+      const doc = document.getElementById('contract-document');
+      const isEditable = doc.getAttribute('contenteditable') === 'true';
+      doc.setAttribute('contenteditable', isEditable ? 'false' : 'true');
+      doc.style.outline = isEditable ? 'none' : '2px dashed #1e3a8a';
+    }
+  </script>
+</body>
+</html>
