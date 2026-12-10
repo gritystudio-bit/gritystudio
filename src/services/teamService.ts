@@ -131,7 +131,18 @@ export async function sendMemberInvite(input: SendInviteInput): Promise<SendInvi
   });
 
   if (error) {
-    throw new Error(error.message || 'Falha ao enviar convite pela Edge Function.');
+    let detailedMessage = error.message || 'Falha ao enviar convite pela Edge Function.';
+    const ctx = (error as { context?: Response }).context;
+    if (ctx && typeof ctx.json === 'function') {
+      try {
+        const body = (await ctx.json()) as { error?: string; message?: string };
+        if (body.error) detailedMessage = body.error;
+        else if (body.message) detailedMessage = body.message;
+      } catch {
+        // mantém mensagem original
+      }
+    }
+    throw new Error(detailedMessage);
   }
 
   if (!data || data.error) {
