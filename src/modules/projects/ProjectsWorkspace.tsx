@@ -5,6 +5,7 @@ import {
   Edit3,
   FolderKanban,
   Kanban,
+  Link2,
   ListTodo,
   Plus,
   Trash2,
@@ -26,6 +27,7 @@ import type {
   UpsertTaskInput,
 } from '../../types/domain';
 import { ProjectFormModal } from './ProjectFormModal';
+import { ProjectShareModal } from './ProjectShareModal';
 import { TaskEditorModal } from './TaskEditorModal';
 import { ProjectOverviewCosts } from './ProjectOverviewCosts';
 import { ProjectTaskList } from './ProjectTaskList';
@@ -47,6 +49,11 @@ interface ProjectsWorkspaceProps {
   onSaveProject: (input: UpsertProjectInput) => Promise<ProjectRecord | null>;
   onCreateProjectFromProposal: (proposal: ProposalRecord) => Promise<ProjectRecord | null>;
   onDeleteProject: (project: ProjectRecord) => Promise<void>;
+  onUpdateProjectShare: (params: {
+    project: ProjectRecord;
+    enabled: boolean;
+    regenerateToken?: boolean;
+  }) => Promise<void>;
   onSaveTask: (input: UpsertTaskInput) => Promise<void>;
   onMoveTask: (task: ProjectTaskRecord, status: TaskStatus, pos: number) => Promise<void>;
   onDeleteTask: (task: ProjectTaskRecord) => Promise<void>;
@@ -67,6 +74,7 @@ export function ProjectsWorkspace({
   onSaveProject,
   onCreateProjectFromProposal,
   onDeleteProject,
+  onUpdateProjectShare,
   onSaveTask,
   onMoveTask,
   onDeleteTask,
@@ -79,6 +87,7 @@ export function ProjectsWorkspace({
 
   const [showProjectModal, setShowProjectModal] = useState(false);
   const [editingProject, setEditingProject] = useState<ProjectRecord | null>(null);
+  const [showShareModal, setShowShareModal] = useState(false);
 
   const [showTaskModal, setShowTaskModal] = useState(false);
   const [editingTask, setEditingTask] = useState<ProjectTaskRecord | null>(null);
@@ -148,6 +157,18 @@ export function ProjectsWorkspace({
         <div className="flex flex-wrap items-center gap-2.5">
           {activeProject && (
             <>
+              <button
+                type="button"
+                onClick={() => setShowShareModal(true)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-display font-bold inline-flex items-center gap-1.5 cursor-pointer border transition ${
+                  activeProject.share_enabled
+                    ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200 hover:bg-emerald-500/30'
+                    : 'bg-white/10 border-white/15 text-white hover:bg-white/20'
+                }`}
+              >
+                <Link2 className="w-3.5 h-3.5 text-[#FF7A00]" />
+                {activeProject.share_enabled ? 'Link do Cliente (Ativo)' : 'Link do Cliente'}
+              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -369,6 +390,17 @@ export function ProjectsWorkspace({
               setShowProjectModal(false);
             }
           }}
+        />
+      )}
+
+      {/* Modal Link de Acompanhamento do Cliente */}
+      {showShareModal && activeProject && (
+        <ProjectShareModal
+          project={activeProject}
+          clientName={clientNameMap.get(activeProject.client_id) ?? 'Cliente'}
+          saving={savingProject}
+          onClose={() => setShowShareModal(false)}
+          onUpdateShare={onUpdateProjectShare}
         />
       )}
 

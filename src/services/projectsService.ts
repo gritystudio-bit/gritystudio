@@ -21,7 +21,7 @@ import type {
 import { getCurrentActor, recordAuditLog } from './auditService';
 
 const PROJECT_COLUMNS =
-  'id, code, client_id, proposal_id, contract_id, service_line, name, description, status, start_date, due_date, budget_revenue, budget_cost, budget_hours, default_hourly_cost, manager_name, notes, created_at, updated_at';
+  'id, code, client_id, proposal_id, contract_id, service_line, name, description, status, start_date, due_date, budget_revenue, budget_cost, budget_hours, default_hourly_cost, manager_name, notes, share_token, share_enabled, share_updated_at, created_at, updated_at';
 
 const TASK_COLUMNS =
   'id, project_id, client_id, phase, title, description, status, priority, position, assignee_name, start_date, due_date, estimated_hours, actual_hours, progress_pct, is_milestone, dependency_ids, created_at, updated_at';
@@ -59,6 +59,9 @@ function mapProject(row: ProjectRow): ProjectRecord {
     default_hourly_cost: Number(row.default_hourly_cost),
     manager_name: row.manager_name,
     notes: row.notes,
+    share_token: row.share_token,
+    share_enabled: Boolean(row.share_enabled),
+    share_updated_at: row.share_updated_at,
     created_at: row.created_at,
     updated_at: row.updated_at,
   };

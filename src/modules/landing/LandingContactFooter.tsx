@@ -79,7 +79,7 @@ export function LandingContactFooter({
 
               <div className="lg:col-span-5 rounded-2xl bg-white/[0.05] border border-white/10 p-6 space-y-4">
                 <div className="text-[11px] font-display font-extrabold uppercase tracking-[1.6px] text-[#FF7A00]">
-                  Acesso Interno &amp; Clientes
+                  Acesso Interno - Equipe Grity
                 </div>
                 <p className="text-xs text-neutral-300 leading-relaxed">
                   {landingConfig.contact.portalHint}

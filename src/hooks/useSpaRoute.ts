@@ -1,26 +1,39 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export type AppRoute = 'landing' | 'login' | 'app';
+export type AppRoute = 'landing' | 'login' | 'app' | 'portal';
 
-function parsePathToRoute(pathname: string): AppRoute {
+interface ParsedRoute {
+  route: AppRoute;
+  portalToken: string | null;
+}
+
+function parsePath(pathname: string): ParsedRoute {
   const normalized = pathname.replace(/\/+$/, '') || '/';
-  if (normalized === '/login') return 'login';
-  if (normalized === '/app' || normalized.startsWith('/app/')) return 'app';
-  return 'landing';
+  if (normalized === '/login') {
+    return { route: 'login', portalToken: null };
+  }
+  if (normalized === '/app' || normalized.startsWith('/app/')) {
+    return { route: 'app', portalToken: null };
+  }
+  if (normalized.startsWith('/portal/')) {
+    const token = decodeURIComponent(normalized.slice('/portal/'.length)).split('/')[0] ?? '';
+    return { route: 'portal', portalToken: token || null };
+  }
+  return { route: 'landing', portalToken: null };
 }
 
 export function useSpaRoute() {
-  const [route, setRoute] = useState<AppRoute>(() => parsePathToRoute(window.location.pathname));
+  const [parsed, setParsed] = useState<ParsedRoute>(() => parsePath(window.location.pathname));
 
   useEffect(() => {
     const handlePopState = () => {
-      setRoute(parsePathToRoute(window.location.pathname));
+      setParsed(parsePath(window.location.pathname));
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const navigate = useCallback((nextPath: '/' | '/login' | '/app', replace = false) => {
+  const navigate = useCallback((nextPath: string, replace = false) => {
     if (window.location.pathname !== nextPath) {
       if (replace) {
         window.history.replaceState({}, document.title, nextPath);
@@ -28,9 +41,13 @@ export function useSpaRoute() {
         window.history.pushState({}, document.title, nextPath);
       }
     }
-    setRoute(parsePathToRoute(nextPath));
+    setParsed(parsePath(nextPath));
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
-  return { route, navigate };
+  return {
+    route: parsed.route,
+    portalToken: parsed.portalToken,
+    navigate,
+  };
 }

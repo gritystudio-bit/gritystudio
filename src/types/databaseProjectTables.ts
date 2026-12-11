@@ -28,6 +28,9 @@ export type ProjectTables = {
       default_hourly_cost: number;
       manager_name: string;
       notes: string;
+      share_token: string | null;
+      share_enabled: boolean;
+      share_updated_at: string | null;
       created_by: string | null;
       created_at: string;
       updated_at: string;
@@ -46,6 +49,9 @@ export type ProjectTables = {
     | 'default_hourly_cost'
     | 'manager_name'
     | 'notes'
+    | 'share_token'
+    | 'share_enabled'
+    | 'share_updated_at'
     | 'created_by'
     | 'created_at'
     | 'updated_at'

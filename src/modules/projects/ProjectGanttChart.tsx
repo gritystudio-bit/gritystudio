@@ -7,13 +7,18 @@ import {
   isTaskOverdue,
   todayIsoDate,
 } from '../../domain/projectMetrics';
-import type { GanttScale, ProjectRecord, ProjectTaskRecord } from '../../types/domain';
+import type { GanttScale, ProjectTaskRecord } from '../../types/domain';
 
 interface ProjectGanttChartProps {
-  project: ProjectRecord;
+  project: {
+    code: string;
+    start_date: string;
+    due_date: string;
+  };
   tasks: ProjectTaskRecord[];
-  onCreateTask: () => void;
-  onEditTask: (task: ProjectTaskRecord) => void;
+  readOnly?: boolean;
+  onCreateTask?: () => void;
+  onEditTask?: (task: ProjectTaskRecord) => void;
 }
 
 const ROW_HEIGHT = 44;
@@ -27,6 +32,7 @@ function formatShortDate(iso: string): string {
 export function ProjectGanttChart({
   project,
   tasks,
+  readOnly = false,
   onCreateTask,
   onEditTask,
 }: ProjectGanttChartProps) {
@@ -121,7 +127,9 @@ export function ProjectGanttChart({
               Cronograma Gantt - {project.code} ({sortedTasks.length} tarefas)
             </h3>
             <p className="text-[11px] text-neutral-400">
-              Clique em qualquer tarefa ou barra para ajustar datas, progresso e dependências.
+              {readOnly
+                ? 'Acompanhamento de cronograma, marcos e dependências do projeto.'
+                : 'Clique em qualquer tarefa ou barra para ajustar datas, progresso e dependências.'}
             </p>
           </div>
         </div>
@@ -144,14 +152,16 @@ export function ProjectGanttChart({
             ))}
           </div>
 
-          <button
-            type="button"
-            onClick={onCreateTask}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FF7A00] hover:bg-[#E56900] text-white text-xs font-display font-bold cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            Tarefa
-          </button>
+          {!readOnly && onCreateTask && (
+            <button
+              type="button"
+              onClick={onCreateTask}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FF7A00] hover:bg-[#E56900] text-white text-xs font-display font-bold cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Tarefa
+            </button>
+          )}
         </div>
       </div>
 
@@ -177,9 +187,12 @@ export function ProjectGanttChart({
                 <button
                   key={task.id}
                   type="button"
-                  onClick={() => onEditTask(task)}
+                  disabled={readOnly}
+                  onClick={() => onEditTask?.(task)}
                   style={{ height: ROW_HEIGHT }}
-                  className="w-full px-4 border-b border-[#DEDEDB]/70 hover:bg-[#FFF3E8] text-left flex flex-col justify-center transition cursor-pointer"
+                  className={`w-full px-4 border-b border-[#DEDEDB]/70 text-left flex flex-col justify-center transition ${
+                    readOnly ? 'cursor-default' : 'hover:bg-[#FFF3E8] cursor-pointer'
+                  }`}
                 >
                   <span className="text-[10px] font-bold text-[#6E6E6E] truncate">{task.phase}</span>
                   <span className="text-xs font-semibold text-[#171717] truncate flex items-center gap-1">
@@ -281,18 +294,24 @@ export function ProjectGanttChart({
                       {task.is_milestone ? (
                         <button
                           type="button"
-                          onClick={() => onEditTask(task)}
+                          disabled={readOnly}
+                          onClick={() => onEditTask?.(task)}
                           style={{ left: coord.left }}
                           title={`${task.title} (${task.due_date})`}
-                          className="absolute z-20 w-4 h-4 rotate-45 bg-[#FF7A00] border-2 border-[#101010] hover:scale-110 transition cursor-pointer"
+                          className={`absolute z-20 w-4 h-4 rotate-45 bg-[#FF7A00] border-2 border-[#101010] transition ${
+                            readOnly ? 'cursor-default' : 'hover:scale-110 cursor-pointer'
+                          }`}
                         />
                       ) : (
                         <button
                           type="button"
-                          onClick={() => onEditTask(task)}
+                          disabled={readOnly}
+                          onClick={() => onEditTask?.(task)}
                           style={{ left: coord.left, width: barWidth }}
                           title={`${task.title} · ${task.start_date} a ${task.due_date} (${task.progress_pct}%)`}
-                          className={`absolute z-20 h-7 rounded-lg ${barBg} text-white overflow-hidden shadow-xs hover:ring-2 hover:ring-[#FF7A00] transition cursor-pointer text-left`}
+                          className={`absolute z-20 h-7 rounded-lg ${barBg} text-white overflow-hidden shadow-xs transition text-left ${
+                            readOnly ? 'cursor-default' : 'hover:ring-2 hover:ring-[#FF7A00] cursor-pointer'
+                          }`}
                         >
                           <div
                             className="absolute inset-y-0 left-0 bg-[#FF7A00]/80"

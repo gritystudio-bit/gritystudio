@@ -13,16 +13,6 @@ import {
   type UpsertClientInput,
 } from '../services/commercialService';
 import {
-  createProjectFromProposal,
-  deleteProject,
-  deleteProjectCost,
-  deleteProjectTask,
-  moveProjectTaskStatus,
-  saveProject,
-  saveProjectCost,
-  saveProjectTask,
-} from '../services/projectsService';
-import {
   fetchInvitations,
   fetchTeamMembers,
   revokeInvitation,
@@ -34,15 +24,8 @@ import type {
   ClientRecord,
   CompanySettings,
   ContractRecord,
-  ProjectCostRecord,
-  ProjectRecord,
-  ProjectTaskRecord,
   ProposalRecord,
   SegmentRecord,
-  TaskStatus,
-  UpsertCostInput,
-  UpsertProjectInput,
-  UpsertTaskInput,
   UserAccountStatus,
   UserRole,
 } from '../types/domain';
@@ -51,6 +34,7 @@ import type { ProposalDraft } from '../components/PricingWorkspace';
 import type { PricingBreakdown } from '../domain/pricing';
 import { createDefaultDraft, proposalToDraft } from '../domain/proposalDraft';
 import { brandConfig } from '../config/loader';
+import { useProjectMutations } from './useProjectMutations';
 
 interface UseWorkspaceMutationsParams {
   data: ReturnType<typeof useWorkspaceData>;
@@ -71,15 +55,13 @@ export function useWorkspaceMutations({
   userEmail,
   onNotify,
 }: UseWorkspaceMutationsParams) {
+  const projectOps = useProjectMutations({ data, userEmail, onNotify });
   const [savingFlags, setSavingFlags] = useState({
     proposal: false,
     contract: false,
     client: false,
     company: false,
     invite: false,
-    project: false,
-    task: false,
-    cost: false,
   });
   const [savingMemberId, setSavingMemberId] = useState<string | null>(null);
 
@@ -328,132 +310,13 @@ export function useWorkspaceMutations({
     }
   }
 
-  async function handleSaveProject(input: UpsertProjectInput): Promise<ProjectRecord | null> {
-    setSavingFlags((f) => ({ ...f, project: true }));
-    try {
-      const saved = await saveProject(input);
-      data.setProjects((prev) => [saved, ...prev.filter((p) => p.id !== saved.id)]);
-      await data.refreshLogs();
-      onNotify(`Projeto ${saved.code} salvo com sucesso!`);
-      return saved;
-    } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Erro ao salvar projeto.');
-      return null;
-    } finally {
-      setSavingFlags((f) => ({ ...f, project: false }));
-    }
-  }
-
-  async function handleCreateProjectFromProposal(
-    proposal: ProposalRecord,
-  ): Promise<ProjectRecord | null> {
-    setSavingFlags((f) => ({ ...f, project: true }));
-    try {
-      const manager = data.currentUser?.full_name || userEmail;
-      const created = await createProjectFromProposal(proposal, manager);
-      data.setProjects((prev) => [created.project, ...prev]);
-      if (created.tasks.length > 0) {
-        data.setProjectTasks((prev) => [...prev, ...created.tasks]);
-      }
-      await data.refreshLogs();
-      onNotify(
-        `Projeto ${created.project.code} gerado com ${created.tasks.length} tarefa(s) da proposta ${proposal.code}!`,
-      );
-      return created.project;
-    } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Erro ao importar proposta para projeto.');
-      return null;
-    } finally {
-      setSavingFlags((f) => ({ ...f, project: false }));
-    }
-  }
-
-  async function handleDeleteProject(project: ProjectRecord) {
-    try {
-      await deleteProject(project.id, project.name);
-      data.setProjects((prev) => prev.filter((p) => p.id !== project.id));
-      data.setProjectTasks((prev) => prev.filter((t) => t.project_id !== project.id));
-      data.setProjectCosts((prev) => prev.filter((c) => c.project_id !== project.id));
-      await data.refreshLogs();
-      onNotify(`Projeto ${project.code} excluído.`);
-    } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Erro ao excluir projeto.');
-    }
-  }
-
-  async function handleSaveTask(input: UpsertTaskInput) {
-    setSavingFlags((f) => ({ ...f, task: true }));
-    try {
-      const saved = await saveProjectTask(input);
-      data.setProjectTasks((prev) => [saved, ...prev.filter((t) => t.id !== saved.id)]);
-      onNotify(`Tarefa "${saved.title}" salva.`);
-    } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Erro ao salvar tarefa.');
-    } finally {
-      setSavingFlags((f) => ({ ...f, task: false }));
-    }
-  }
-
-  async function handleMoveTask(task: ProjectTaskRecord, nextStatus: TaskStatus, pos: number) {
-    const previous = data.projectTasks;
-    data.setProjectTasks((prev) =>
-      prev.map((item) =>
-        item.id === task.id
-          ? {
-              ...item,
-              status: nextStatus,
-              position: pos,
-              progress_pct: nextStatus === 'done' ? 100 : item.progress_pct,
-            }
-          : item,
-      ),
-    );
-    try {
-      const updated = await moveProjectTaskStatus(task.id, nextStatus, pos);
-      data.setProjectTasks((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
-    } catch (err) {
-      data.setProjectTasks(previous);
-      onNotify(err instanceof Error ? err.message : 'Erro ao mover tarefa.');
-    }
-  }
-
-  async function handleDeleteTask(task: ProjectTaskRecord) {
-    try {
-      await deleteProjectTask(task.id, task.title);
-      data.setProjectTasks((prev) => prev.filter((t) => t.id !== task.id));
-      onNotify(`Tarefa "${task.title}" excluída.`);
-    } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Erro ao excluir tarefa.');
-    }
-  }
-
-  async function handleSaveCost(input: UpsertCostInput) {
-    setSavingFlags((f) => ({ ...f, cost: true }));
-    try {
-      const saved = await saveProjectCost(input);
-      data.setProjectCosts((prev) => [saved, ...prev.filter((c) => c.id !== saved.id)]);
-      await data.refreshLogs();
-      onNotify(`Custo "${saved.description}" registrado.`);
-    } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Erro ao salvar custo.');
-    } finally {
-      setSavingFlags((f) => ({ ...f, cost: false }));
-    }
-  }
-
-  async function handleDeleteCost(cost: ProjectCostRecord) {
-    try {
-      await deleteProjectCost(cost.id, cost.description);
-      data.setProjectCosts((prev) => prev.filter((c) => c.id !== cost.id));
-      await data.refreshLogs();
-      onNotify(`Custo "${cost.description}" excluído.`);
-    } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Erro ao excluir custo.');
-    }
-  }
-
   return {
-    savingFlags,
+    savingFlags: {
+      ...savingFlags,
+      project: projectOps.savingProject,
+      task: projectOps.savingTask,
+      cost: projectOps.savingCost,
+    },
     savingMemberId,
     handleSaveProposal,
     handleEnsureProposalSaved,
@@ -468,13 +331,14 @@ export function useWorkspaceMutations({
     handleSendInvite,
     handleUpdateMember,
     handleRevokeInvitation,
-    handleSaveProject,
-    handleCreateProjectFromProposal,
-    handleDeleteProject,
-    handleSaveTask,
-    handleMoveTask,
-    handleDeleteTask,
-    handleSaveCost,
-    handleDeleteCost,
+    handleSaveProject: projectOps.handleSaveProject,
+    handleCreateProjectFromProposal: projectOps.handleCreateProjectFromProposal,
+    handleDeleteProject: projectOps.handleDeleteProject,
+    handleUpdateProjectShare: projectOps.handleUpdateProjectShare,
+    handleSaveTask: projectOps.handleSaveTask,
+    handleMoveTask: projectOps.handleMoveTask,
+    handleDeleteTask: projectOps.handleDeleteTask,
+    handleSaveCost: projectOps.handleSaveCost,
+    handleDeleteCost: projectOps.handleDeleteCost,
   };
 }

@@ -293,6 +293,7 @@ export function AuthenticatedApp({
                 onSaveProject={mutations.handleSaveProject}
                 onCreateProjectFromProposal={mutations.handleCreateProjectFromProposal}
                 onDeleteProject={mutations.handleDeleteProject}
+                onUpdateProjectShare={mutations.handleUpdateProjectShare}
                 onSaveTask={mutations.handleSaveTask}
                 onMoveTask={mutations.handleMoveTask}
                 onDeleteTask={mutations.handleDeleteTask}

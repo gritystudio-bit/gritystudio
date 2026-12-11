@@ -52,7 +52,8 @@ export function AuthScreen({ onBackToSite }: AuthScreenProps) {
             Comercial, Contratos &amp; Projetos
           </h1>
           <p className="text-sm text-neutral-400 mt-2">
-            Acesso restrito à equipe e convidados autorizados da Grity Studio.
+            Acesso exclusivo para a equipe interna da Grity Studio. Clientes acompanham seus
+            projetos pelo link exclusivo enviado pelo gestor.
           </p>
         </div>
 

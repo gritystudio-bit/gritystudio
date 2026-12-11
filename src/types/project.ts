@@ -37,6 +37,9 @@ export interface ProjectRecord {
   default_hourly_cost: number;
   manager_name: string;
   notes: string;
+  share_token: string | null;
+  share_enabled: boolean;
+  share_updated_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -155,4 +158,24 @@ export interface ProjectFinancialSummary {
   completedTasks: number;
   totalTasks: number;
   overdueTasks: number;
+}
+
+export interface SharedPortalProject {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+  service_line: ServiceLine;
+  status: ProjectStatus;
+  start_date: string;
+  due_date: string;
+  budget_hours: number;
+  manager_name: string;
+  client_name: string;
+  share_updated_at: string | null;
+}
+
+export interface SharedProjectPortalPayload {
+  project: SharedPortalProject;
+  tasks: ProjectTaskRecord[];
 }

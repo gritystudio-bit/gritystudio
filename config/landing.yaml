@@ -17,7 +17,7 @@ hero:
   subheadline: Construímos sistemas web, portais operacionais e plataformas SaaS, além de conduzir consultoria tributária, revisão fiscal de cadastros (IBS/CBS) e gestão orientada a resultado.
   primaryCta: Falar com Comercial
   secondaryCta: Explorar Soluções
-  loginCta: Área do Cliente e Equipe
+  loginCta: Acesso Interno
   highlights:
     - value: "2 frentes"
       label: "Dev SaaS + Consultoria Tributária e Gestão"
@@ -80,5 +80,5 @@ contact:
   defaultBody: "Olá equipe Grity Studio,\n\nGostaria de conversar sobre:\n- Frente de interesse (Dev SaaS ou Consultoria):\n- Empresa / Segmento:\n- Principal desafio atual:\n"
   ctaLabel: Enviar E-mail Comercial
   copyEmailLabel: Copiar E-mail
-  portalHint: Já é cliente ou membro da equipe? Acesse a plataforma interna.
-  portalCta: Entrar na Plataforma
+  portalHint: Membro da equipe Grity Studio? Acesse a plataforma interna. Clientes acompanham entregas, Kanban, Gantt e horas pelo link exclusivo do seu projeto.
+  portalCta: Entrar na Plataforma Interna

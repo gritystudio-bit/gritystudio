@@ -25,6 +25,9 @@ const baseProject: ProjectRecord = {
   default_hourly_cost: 100,
   manager_name: 'Gabriel',
   notes: '',
+  share_token: null,
+  share_enabled: false,
+  share_updated_at: null,
   created_at: '2026-01-01T00:00:00Z',
   updated_at: '2026-01-01T00:00:00Z',
 };

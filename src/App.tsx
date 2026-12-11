@@ -9,6 +9,12 @@ const AuthenticatedApp = lazy(() =>
   import('./components/AuthenticatedApp').then((mod) => ({ default: mod.AuthenticatedApp })),
 );
 
+const ClientProjectPortal = lazy(() =>
+  import('./modules/portal/ClientProjectPortal').then((mod) => ({
+    default: mod.ClientProjectPortal,
+  })),
+);
+
 function FullscreenLoader({ label }: { label: string }) {
   return (
     <div className="min-h-screen bg-[#101010] text-white flex items-center justify-center">
@@ -21,7 +27,7 @@ function FullscreenLoader({ label }: { label: string }) {
 }
 
 export function App() {
-  const { route, navigate } = useSpaRoute();
+  const { route, portalToken, navigate } = useSpaRoute();
   const [toast, setToast] = useState<string | null>(null);
 
   const notify = useCallback((message: string) => {
@@ -51,11 +57,17 @@ export function App() {
   }, [authReady, navigate, route, session]);
 
   const isAuthTransitioning =
-    !authReady && (route === 'app' || route === 'login' || window.location.search.includes('token_hash'));
+    route !== 'portal' &&
+    !authReady &&
+    (route === 'app' || route === 'login' || window.location.search.includes('token_hash'));
 
   return (
     <>
-      {isAuthTransitioning ? (
+      {route === 'portal' ? (
+        <Suspense fallback={<FullscreenLoader label="Carregando portal do projeto..." />}>
+          <ClientProjectPortal token={portalToken} onGoToSite={() => navigate('/')} />
+        </Suspense>
+      ) : isAuthTransitioning ? (
         <FullscreenLoader label="Validando sessão na Grity Studio..." />
       ) : route === 'landing' ? (
         <LandingPage
