@@ -201,12 +201,36 @@ export function App() {
       setNeedsPasswordSetup(true);
     }
 
+    const tokenHash = searchParams.get('token_hash');
+    const otpType = searchParams.get('type');
+
     let mounted = true;
-    supabase.auth.getSession().then(({ data }) => {
+    async function initAuth() {
+      if (tokenHash && (otpType === 'invite' || otpType === 'recovery' || otpType === 'magiclink')) {
+        const { data, error } = await supabase.auth.verifyOtp({
+          token_hash: tokenHash,
+          type: otpType,
+        });
+        if (!mounted) return;
+        if (error) {
+          notify(`Link de convite inválido ou expirado: ${error.message}`);
+          window.history.replaceState({}, document.title, '/');
+        } else {
+          setSession(data.session);
+          setNeedsPasswordSetup(true);
+          window.history.replaceState({}, document.title, '/?invite=1');
+        }
+        setAuthReady(true);
+        return;
+      }
+
+      const { data } = await supabase.auth.getSession();
       if (!mounted) return;
       setSession(data.session);
       setAuthReady(true);
-    });
+    }
+
+    void initAuth();
 
     const { data: subscription } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession);
