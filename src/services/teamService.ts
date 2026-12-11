@@ -109,6 +109,7 @@ export interface SendInviteInput {
   fullName: string;
   role: UserRole;
   clientIds: string[];
+  resend?: boolean;
 }
 
 export interface SendInviteResult {
@@ -127,6 +128,7 @@ export async function sendMemberInvite(input: SendInviteInput): Promise<SendInvi
       role: input.role,
       clientIds: input.role === 'admin' ? [] : input.clientIds,
       redirectTo: `${window.location.origin}/?invite=1`,
+      resend: Boolean(input.resend),
     },
   });
 

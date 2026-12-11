@@ -431,13 +431,39 @@ export function SettingsWorkspace({
                         </div>
 
                         {!isEditing && (
-                          <button
-                            type="button"
-                            onClick={() => startEditMember(member)}
-                            className="px-3 py-1.5 rounded-lg border border-[#DEDEDB] hover:border-[#171717] text-xs font-semibold cursor-pointer"
-                          >
-                            Gerenciar Acesso
-                          </button>
+                          <div className="flex items-center gap-2">
+                            {!isSelf && (
+                              <button
+                                type="button"
+                                disabled={sendingInvite}
+                                onClick={() => {
+                                  if (
+                                    window.confirm(
+                                      `Reenviar convite por e-mail para ${member.email}?`,
+                                    )
+                                  ) {
+                                    void onSendInvite({
+                                      email: member.email,
+                                      fullName: member.full_name,
+                                      role: member.role,
+                                      clientIds: member.allowed_client_ids,
+                                      resend: true,
+                                    });
+                                  }
+                                }}
+                                className="px-3 py-1.5 rounded-lg border border-[#FF7A00]/40 text-[#E56900] hover:bg-[#FFF3E8] disabled:opacity-50 text-xs font-semibold cursor-pointer"
+                              >
+                                Reenviar Convite
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => startEditMember(member)}
+                              className="px-3 py-1.5 rounded-lg border border-[#DEDEDB] hover:border-[#171717] text-xs font-semibold cursor-pointer"
+                            >
+                              Gerenciar Acesso
+                            </button>
+                          </div>
                         )}
                       </div>
 
