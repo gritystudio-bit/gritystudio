@@ -177,10 +177,15 @@ export interface AuditLogRecord {
     | 'contract'
     | 'user_profile'
     | 'user_invitation'
-    | 'segment';
+    | 'segment'
+    | 'project'
+    | 'project_task'
+    | 'project_cost';
   entity_id: string;
   action: 'create' | 'update' | 'delete' | 'status_change' | 'archive';
   summary: string;
   actor_email: string;
   created_at: string;
 }
+
+export * from './project';

@@ -1,24 +1,13 @@
 import { useState } from 'react';
-import {
-  ArrowDown,
-  ArrowUp,
-  GitBranch,
-  Layers,
-  Plus,
-  RotateCcw,
-  Trash2,
-  ChevronRight,
-  Clock,
-  Tag,
-} from 'lucide-react';
-import { formatBRL } from '../domain/formatters';
+import { GitBranch, Layers, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import {
   catalogModuleToScopeItem,
   getCatalogModulesByService,
-  getScopeItemSellingPrice,
   type PricingBreakdown,
 } from '../domain/pricing';
 import type { ScopeItem, ServiceLine } from '../types/domain';
+import { ScopeCatalogView } from './scope/ScopeCatalogView';
+import { ScopeTimelineFlowView } from './scope/ScopeTimelineFlowView';
 
 interface ScopeFlowEditorProps {
   serviceLine: ServiceLine;
@@ -33,19 +22,6 @@ interface ScopeFlowEditorProps {
 }
 
 const NEW_PHASE_SENTINEL = '__NEW_PHASE__';
-
-function getPricingModeUnitLabel(mode?: ScopeItem['pricingMode']): string {
-  switch (mode) {
-    case 'hourly_table':
-      return 'R$/h';
-    case 'monthly_table':
-      return 'R$/mês';
-    case 'fixed_table':
-      return 'R$ fixo';
-    default:
-      return '';
-  }
-}
 
 export function ScopeFlowEditor({
   serviceLine,
@@ -64,7 +40,6 @@ export function ScopeFlowEditor({
   const availableCatalog = getCatalogModulesByService(serviceLine);
   const catalogByCode = new Map(availableCatalog.map((m) => [m.code, m]));
 
-  // Lista unificada de etapas/fases existentes (catálogo + eventuais fases já presentes na proposta)
   const existingPhases = Array.from(
     new Set([
       ...availableCatalog.map((m) => m.phase),
@@ -89,10 +64,10 @@ export function ScopeFlowEditor({
   const [customUnitPrice, setCustomUnitPrice] = useState(1500);
   const [customDesc, setCustomDesc] = useState('');
 
-  const selectedIds = new Set(scopeItems.map((i) => i.code));
-
   function openNewActivityForPhase(phase?: string) {
-    const targetPhase = phase ?? (existingPhases.includes(selectedPhaseOption) ? selectedPhaseOption : defaultPhaseName);
+    const targetPhase =
+      phase ??
+      (existingPhases.includes(selectedPhaseOption) ? selectedPhaseOption : defaultPhaseName);
     setSelectedPhaseOption(targetPhase);
     setNewPhaseInput('');
     setShowActivityForm(true);
@@ -101,9 +76,7 @@ export function ScopeFlowEditor({
   function insertItemGroupedByPhase(items: ScopeItem[], newItem: ScopeItem): ScopeItem[] {
     let lastSamePhaseIdx = -1;
     items.forEach((item, idx) => {
-      if (item.phase === newItem.phase) {
-        lastSamePhaseIdx = idx;
-      }
+      if (item.phase === newItem.phase) lastSamePhaseIdx = idx;
     });
     if (lastSamePhaseIdx >= 0) {
       const copy = [...items];
@@ -114,8 +87,7 @@ export function ScopeFlowEditor({
   }
 
   function toggleCatalogModule(code: string) {
-    const exists = scopeItems.some((item) => item.code === code);
-    if (exists) {
+    if (scopeItems.some((item) => item.code === code)) {
       onScopeItemsChange(scopeItems.filter((item) => item.code !== code));
       return;
     }
@@ -125,9 +97,7 @@ export function ScopeFlowEditor({
   }
 
   function updateItem(id: string, patch: Partial<ScopeItem>) {
-    onScopeItemsChange(
-      scopeItems.map((item) => (item.id === id ? { ...item, ...patch } : item)),
-    );
+    onScopeItemsChange(scopeItems.map((item) => (item.id === id ? { ...item, ...patch } : item)));
   }
 
   function applyTierToItem(itemId: string, modCode: string, tierLabel: string) {
@@ -158,24 +128,13 @@ export function ScopeFlowEditor({
     onScopeItemsChange(copy);
   }
 
-  function resetAllHoursToDefault() {
-    onScopeItemsChange(
-      scopeItems.map((item) => ({
-        ...item,
-        hours: item.defaultHours,
-      })),
-    );
-  }
-
   function handleAddCustomActivity() {
     const cleanName = customName.trim();
     if (!cleanName) return;
-
     const targetPhase =
       selectedPhaseOption === NEW_PHASE_SENTINEL
         ? newPhaseInput.trim() || defaultPhaseName
         : selectedPhaseOption || defaultPhaseName;
-
     const prefix = serviceLine === 'consultoria' ? 'CA' : 'SA';
     const nextNum = scopeItems.filter((i) => i.source === 'custom').length + 1;
     const code = customCode.trim().toUpperCase() || `${prefix}${nextNum}`;
@@ -207,7 +166,6 @@ export function ScopeFlowEditor({
 
   return (
     <section className="bg-white border border-[#DEDEDB] rounded-2xl p-6 shadow-sm space-y-5">
-      {/* Cabeçalho + Switcher Catálogo vs Fluxo */}
       <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#DEDEDB]">
         <div>
           <div className="text-[10px] font-display font-extrabold uppercase tracking-[1.8px] text-[#FF7A00]">
@@ -252,7 +210,6 @@ export function ScopeFlowEditor({
         </div>
       </div>
 
-      {/* Resumo de horas e ações rápidas */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs bg-[#F7F7F5] border border-[#DEDEDB] rounded-xl px-4 py-2.5">
         <div className="flex flex-wrap items-center gap-3 tabular-nums">
           <span className="font-semibold text-[#171717]">
@@ -280,7 +237,9 @@ export function ScopeFlowEditor({
           {breakdown.hoursDeltaVsDefault !== 0 && (
             <button
               type="button"
-              onClick={resetAllHoursToDefault}
+              onClick={() =>
+                onScopeItemsChange(scopeItems.map((i) => ({ ...i, hours: i.defaultHours })))
+              }
               className="text-[11px] font-semibold text-[#6E6E6E] hover:text-[#171717] flex items-center gap-1 cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" />
@@ -310,13 +269,11 @@ export function ScopeFlowEditor({
         </div>
       </div>
 
-      {/* Formulário: Incluir Nova Atividade em uma Etapa Existente */}
       {showActivityForm && (
         <div className="rounded-xl bg-[#FFF3E8]/60 border border-[#FF7A00]/40 p-4 space-y-3">
           <div className="text-xs font-display font-bold text-[#171717]">
             Incluir Nova Atividade em uma Etapa
           </div>
-
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
             <div className="sm:col-span-6">
               <label className="block text-[11px] font-semibold mb-1">
@@ -335,7 +292,6 @@ export function ScopeFlowEditor({
                 <option value={NEW_PHASE_SENTINEL}>+ Criar nova etapa/fase...</option>
               </select>
             </div>
-
             {selectedPhaseOption === NEW_PHASE_SENTINEL ? (
               <div className="sm:col-span-6">
                 <label className="block text-[11px] font-semibold mb-1">
@@ -346,7 +302,7 @@ export function ScopeFlowEditor({
                   value={newPhaseInput}
                   onChange={(e) => setNewPhaseInput(e.target.value)}
                   placeholder="Ex: Fase 5 · Pós-Go-Live"
-                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#DEDEDB] bg-white focus:outline-none focus:border-[#FF7A00]"
+                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#DEDEDB] bg-white"
                 />
               </div>
             ) : (
@@ -361,7 +317,6 @@ export function ScopeFlowEditor({
                 />
               </div>
             )}
-
             <div
               className={
                 selectedPhaseOption === NEW_PHASE_SENTINEL ? 'sm:col-span-8' : 'sm:col-span-4'
@@ -387,10 +342,9 @@ export function ScopeFlowEditor({
                 value={customName}
                 onChange={(e) => setCustomName(e.target.value)}
                 placeholder="Ex: Controle específico de cheques e baixas parciais"
-                className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#DEDEDB] bg-white focus:outline-none focus:border-[#FF7A00]"
+                className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#DEDEDB] bg-white"
               />
             </div>
-
             <div className="sm:col-span-4">
               <label className="block text-[11px] font-semibold mb-1">Precificação</label>
               <select
@@ -406,7 +360,6 @@ export function ScopeFlowEditor({
                 <option value="fixed_table">Valor fechado (R$)</option>
               </select>
             </div>
-
             {customPriceMode === 'fixed_table' && (
               <div className="sm:col-span-2">
                 <label className="block text-[11px] font-semibold mb-1">Valor (R$)</label>
@@ -458,416 +411,29 @@ export function ScopeFlowEditor({
         </div>
       )}
 
-      {/* VISÃO 1: CATÁLOGO + ATIVIDADES PERSONALIZADAS DENTRO DE CADA ETAPA */}
       {viewMode === 'catalog' ? (
-        <div className="space-y-5">
-          {existingPhases.map((phase) => {
-            const mods = availableCatalog.filter((m) => m.phase === phase);
-            const extraItemsInPhase = scopeItems.filter(
-              (item) =>
-                item.phase === phase && (item.source === 'custom' || !catalogByCode.has(item.code)),
-            );
-
-            return (
-              <div key={phase}>
-                <div className="flex items-center justify-between gap-2 mb-2.5">
-                  <div className="text-[11px] font-display font-extrabold uppercase tracking-wider text-[#171717] flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[#FF7A00]" />
-                    {phase}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => openNewActivityForPhase(phase)}
-                    className="text-[11px] font-display font-bold text-[#FF7A00] hover:text-[#E56900] inline-flex items-center gap-0.5 cursor-pointer"
-                  >
-                    <Plus className="w-3 h-3" />
-                    Atividade nesta etapa
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {mods.map((mod) => {
-                    const activeItem = scopeItems.find((i) => i.code === mod.code);
-                    const checked = selectedIds.has(mod.code);
-                    const isTablePriced =
-                      mod.pricingMode === 'hourly_table' ||
-                      mod.pricingMode === 'fixed_table' ||
-                      mod.pricingMode === 'monthly_table';
-
-                    return (
-                      <div
-                        key={mod.code}
-                        className={`p-3.5 rounded-xl border transition space-y-2.5 ${
-                          checked
-                            ? 'bg-[#FFF3E8]/70 border-[#FF7A00]'
-                            : 'bg-[#F7F7F5]/60 border-[#DEDEDB] hover:border-neutral-400'
-                        }`}
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <button
-                            type="button"
-                            onClick={() => toggleCatalogModule(mod.code)}
-                            className="text-left flex-1 cursor-pointer"
-                          >
-                            <div className="text-xs font-display font-bold text-[#171717] flex items-center flex-wrap gap-1.5">
-                              <span
-                                className={`px-1.5 py-0.5 rounded text-[10px] font-extrabold ${
-                                  checked
-                                    ? 'bg-[#FF7A00] text-white'
-                                    : 'bg-[#171717] text-white'
-                                }`}
-                              >
-                                {mod.code}
-                              </span>
-                              <span>{mod.name}</span>
-                              {mod.pricingMode === 'monthly_table' && (
-                                <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-[#101010] text-[#FF7A00] font-extrabold">
-                                  Mensal
-                                </span>
-                              )}
-                            </div>
-                            {mod.referenceRange && (
-                              <div className="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-[#E56900]">
-                                <Tag className="w-2.5 h-2.5 shrink-0" />
-                                {mod.referenceRange}
-                              </div>
-                            )}
-                            <p className="text-[11px] text-[#6E6E6E] mt-1 line-clamp-2 leading-relaxed">
-                              {mod.contractDescription}
-                            </p>
-                          </button>
-
-                          {!checked && (
-                            <span className="text-[11px] font-bold text-[#6E6E6E] tabular-nums shrink-0">
-                              {mod.defaultHours}h
-                            </span>
-                          )}
-                        </div>
-
-                        {checked && activeItem && (
-                          <div className="pt-2 border-t border-[#FF7A00]/25 space-y-2">
-                            {mod.tiers && mod.tiers.length > 0 && (
-                              <select
-                                aria-label={`Faixa de ${mod.name}`}
-                                value={activeItem.selectedTierLabel ?? ''}
-                                onChange={(e) =>
-                                  applyTierToItem(activeItem.id, mod.code, e.target.value)
-                                }
-                                className="w-full px-2.5 py-1.5 text-[11px] font-semibold rounded-lg border border-[#FF7A00]/40 bg-white text-[#171717] focus:outline-none focus:border-[#FF7A00]"
-                              >
-                                {mod.tiers.map((tier) => (
-                                  <option key={tier.label} value={tier.label}>
-                                    Faixa: {tier.label}
-                                  </option>
-                                ))}
-                              </select>
-                            )}
-
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <div className="flex items-center gap-1 bg-white border border-[#DEDEDB] rounded-lg px-2 py-1">
-                                <Clock className="w-3 h-3 text-[#FF7A00]" />
-                                <input
-                                  type="number"
-                                  min={0}
-                                  step={0.5}
-                                  aria-label={`Horas de ${mod.name}`}
-                                  value={activeItem.hours}
-                                  onChange={(e) =>
-                                    updateItem(activeItem.id, {
-                                      hours: Math.max(0, Number(e.target.value) || 0),
-                                    })
-                                  }
-                                  className="w-12 text-right text-xs font-bold text-[#171717] focus:outline-none tabular-nums"
-                                />
-                                <span className="text-[10px] font-bold text-[#6E6E6E]">h</span>
-                              </div>
-
-                              {isTablePriced && (
-                                <div className="flex items-center gap-1 bg-white border border-[#FF7A00]/50 rounded-lg px-2 py-1">
-                                  <span className="text-[10px] font-bold text-[#6E6E6E]">
-                                    {getPricingModeUnitLabel(activeItem.pricingMode)}
-                                  </span>
-                                  <input
-                                    type="number"
-                                    min={0}
-                                    step={25}
-                                    aria-label={`Valor de ${mod.name}`}
-                                    value={activeItem.unitPrice ?? 0}
-                                    onChange={(e) =>
-                                      updateItem(activeItem.id, {
-                                        unitPrice: Math.max(0, Number(e.target.value) || 0),
-                                      })
-                                    }
-                                    className="w-20 text-right text-xs font-extrabold text-[#171717] focus:outline-none tabular-nums"
-                                  />
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-
-                  {/* Atividades personalizadas/específicas pertencentes a ESTA etapa */}
-                  {extraItemsInPhase.map((item) => (
-                    <div
-                      key={item.id}
-                      className="p-3.5 rounded-xl bg-[#FFF3E8]/80 border border-[#FF7A00] space-y-2.5"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0 flex-1">
-                          <div className="text-xs font-display font-bold text-[#171717] flex items-center flex-wrap gap-1.5">
-                            <span className="px-1.5 py-0.5 rounded bg-[#FF7A00] text-white text-[10px] font-extrabold">
-                              {item.code}
-                            </span>
-                            <span>{item.name}</span>
-                            <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-white border border-[#FF7A00]/40 text-[#E56900] font-bold">
-                              Específica
-                            </span>
-                          </div>
-                          <p className="text-[11px] text-[#6E6E6E] mt-1 leading-relaxed">
-                            {item.description}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => removeItem(item.id)}
-                          title="Remover atividade"
-                          className="p-1 rounded-lg text-red-600 hover:bg-red-50 cursor-pointer shrink-0"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-
-                      <div className="pt-2 border-t border-[#FF7A00]/25 flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-1 bg-white border border-[#DEDEDB] rounded-lg px-2 py-1">
-                          <Clock className="w-3 h-3 text-[#FF7A00]" />
-                          <input
-                            type="number"
-                            min={0}
-                            step={0.5}
-                            aria-label={`Horas de ${item.name}`}
-                            value={item.hours}
-                            onChange={(e) =>
-                              updateItem(item.id, {
-                                hours: Math.max(0, Number(e.target.value) || 0),
-                              })
-                            }
-                            className="w-12 text-right text-xs font-bold tabular-nums focus:outline-none"
-                          />
-                          <span className="text-[10px] font-bold text-[#6E6E6E]">h</span>
-                        </div>
-
-                        {item.pricingMode === 'fixed_table' && (
-                          <div className="flex items-center gap-1 bg-white border border-[#FF7A00]/50 rounded-lg px-2 py-1">
-                            <span className="text-[10px] font-bold text-[#6E6E6E]">R$</span>
-                            <input
-                              type="number"
-                              min={0}
-                              step={50}
-                              aria-label={`Valor de ${item.name}`}
-                              value={item.unitPrice ?? 0}
-                              onChange={(e) =>
-                                updateItem(item.id, {
-                                  unitPrice: Math.max(0, Number(e.target.value) || 0),
-                                })
-                              }
-                              className="w-20 text-right text-xs font-bold tabular-nums focus:outline-none"
-                            />
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <ScopeCatalogView
+          existingPhases={existingPhases}
+          availableCatalog={availableCatalog}
+          scopeItems={scopeItems}
+          onOpenNewActivityForPhase={openNewActivityForPhase}
+          onToggleCatalogModule={toggleCatalogModule}
+          onUpdateItem={updateItem}
+          onApplyTierToItem={applyTierToItem}
+          onRemoveItem={removeItem}
+        />
       ) : (
-        /* VISÃO 2: FLUXO VISUAL DAS ETAPAS E ATIVIDADES */
-        <div className="space-y-5">
-          {scopeItems.length === 0 ? (
-            <div className="rounded-xl bg-[#F7F7F5] border border-dashed border-[#DEDEDB] p-8 text-center text-xs text-[#6E6E6E]">
-              Nenhuma atividade no fluxo. Alterne para <strong>Catálogo &amp; Faixas</strong> ou
-              clique em <strong>+ Nova Atividade</strong> para montar o pipeline.
-            </div>
-          ) : (
-            <>
-              <div className="flex flex-wrap items-center gap-2">
-                {breakdown.phases.map((group, idx) => {
-                  const estWeeks =
-                    breakdown.moduleHours > 0
-                      ? Math.max(0.5, (group.totalHours / breakdown.moduleHours) * deliveryWeeks)
-                      : 0;
-                  return (
-                    <div key={group.phase} className="flex items-center gap-2">
-                      <div className="rounded-xl bg-[#101010] text-white px-3.5 py-2 text-xs">
-                        <div className="text-[10px] font-display font-bold uppercase tracking-wider text-[#FF7A00]">
-                          {group.phase}
-                        </div>
-                        <div className="font-display font-extrabold tabular-nums mt-0.5">
-                          {group.totalHours}h{' '}
-                          <span className="text-[10px] font-normal text-neutral-400">
-                            ({group.sharePct.toFixed(0)}% · ~{estWeeks.toFixed(1)} sem)
-                          </span>
-                        </div>
-                      </div>
-                      {idx < breakdown.phases.length - 1 && (
-                        <ChevronRight className="w-4 h-4 text-[#FF7A00] shrink-0" />
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="relative pl-6 space-y-3 before:content-[''] before:absolute before:left-[11px] before:top-3 before:bottom-3 before:w-0.5 before:bg-gradient-to-b before:from-[#FF7A00] before:via-[#FF7A00]/60 before:to-[#DEDEDB]">
-                {scopeItems.map((item, idx) => {
-                  const delta = item.hours - item.defaultHours;
-                  const itemSelling = getScopeItemSellingPrice(
-                    item,
-                    hourlyRate,
-                    1,
-                    breakdown.ipMultiplier,
-                    breakdown.divisor,
-                  );
-                  const isTable =
-                    item.pricingMode === 'hourly_table' ||
-                    item.pricingMode === 'fixed_table' ||
-                    item.pricingMode === 'monthly_table';
-
-                  return (
-                    <div
-                      key={item.id}
-                      className="relative rounded-2xl border border-[#DEDEDB] bg-[#F7F7F5]/60 hover:bg-white hover:border-[#FF7A00]/60 transition p-4"
-                    >
-                      <span className="absolute -left-[25px] top-5 w-6 h-6 rounded-full bg-[#101010] border-2 border-[#FF7A00] text-white text-[10px] font-display font-extrabold flex items-center justify-center tabular-nums">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-
-                      <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="px-2 py-0.5 rounded bg-[#FF7A00] text-white text-[10px] font-display font-extrabold">
-                              {item.code}
-                            </span>
-                            <strong className="text-sm font-display font-bold text-[#171717]">
-                              {item.name}
-                            </strong>
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-[#DEDEDB] text-[#6E6E6E]">
-                              {item.phase}
-                            </span>
-                            <span className="text-[11px] font-display font-bold text-[#FF7A00] tabular-nums">
-                              {formatBRL(itemSelling)}
-                              {item.pricingMode === 'monthly_table' ? '/mês' : ''}
-                            </span>
-                          </div>
-                          {item.selectedTierLabel && (
-                            <div className="text-[11px] font-semibold text-[#171717]">
-                              Faixa: {item.selectedTierLabel}
-                            </div>
-                          )}
-                          <p className="text-xs text-[#6E6E6E] leading-relaxed">
-                            {item.description}
-                          </p>
-                        </div>
-
-                        <div className="flex items-center gap-2 shrink-0">
-                          <div className="flex flex-col items-end gap-1">
-                            <div className="flex items-center gap-1.5">
-                              <div className="flex items-center gap-1 bg-white border border-[#DEDEDB] rounded-xl px-2 py-1">
-                                <Clock className="w-3 h-3 text-[#FF7A00]" />
-                                <input
-                                  type="number"
-                                  min={0}
-                                  step={0.5}
-                                  aria-label={`Horas da atividade ${item.name}`}
-                                  value={item.hours}
-                                  onChange={(e) =>
-                                    updateItem(item.id, {
-                                      hours: Math.max(0, Number(e.target.value) || 0),
-                                    })
-                                  }
-                                  className="w-11 text-right text-xs font-extrabold text-[#171717] focus:outline-none tabular-nums"
-                                />
-                                <span className="text-[10px] font-bold text-[#6E6E6E]">h</span>
-                              </div>
-
-                              {isTable && (
-                                <div className="flex items-center gap-1 bg-white border border-[#FF7A00]/50 rounded-xl px-2 py-1">
-                                  <span className="text-[10px] font-bold text-[#6E6E6E]">
-                                    {getPricingModeUnitLabel(item.pricingMode)}
-                                  </span>
-                                  <input
-                                    type="number"
-                                    min={0}
-                                    step={25}
-                                    aria-label={`Honorário da atividade ${item.name}`}
-                                    value={item.unitPrice ?? 0}
-                                    onChange={(e) =>
-                                      updateItem(item.id, {
-                                        unitPrice: Math.max(0, Number(e.target.value) || 0),
-                                      })
-                                    }
-                                    className="w-16 text-right text-xs font-extrabold text-[#171717] focus:outline-none tabular-nums"
-                                  />
-                                </div>
-                              )}
-                            </div>
-
-                            {delta !== 0 && (
-                              <span
-                                className={`text-[10px] font-bold tabular-nums ${
-                                  delta < 0 ? 'text-emerald-700' : 'text-amber-700'
-                                }`}
-                              >
-                                {delta > 0 ? `+${delta}h` : `${delta}h`} vs padrão ({item.defaultHours}h)
-                              </span>
-                            )}
-                          </div>
-
-                          <div className="flex flex-col gap-1">
-                            <button
-                              type="button"
-                              onClick={() => moveItem(idx, -1)}
-                              disabled={idx === 0}
-                              title="Mover atividade para cima"
-                              className="p-1 rounded border border-[#DEDEDB] bg-white hover:border-[#171717] disabled:opacity-30 cursor-pointer"
-                            >
-                              <ArrowUp className="w-3 h-3" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => moveItem(idx, 1)}
-                              disabled={idx === scopeItems.length - 1}
-                              title="Mover atividade para baixo"
-                              className="p-1 rounded border border-[#DEDEDB] bg-white hover:border-[#171717] disabled:opacity-30 cursor-pointer"
-                            >
-                              <ArrowDown className="w-3 h-3" />
-                            </button>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => removeItem(item.id)}
-                            title="Remover atividade do fluxo"
-                            className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </>
-          )}
-        </div>
+        <ScopeTimelineFlowView
+          scopeItems={scopeItems}
+          hourlyRate={hourlyRate}
+          deliveryWeeks={deliveryWeeks}
+          breakdown={breakdown}
+          onUpdateItem={updateItem}
+          onMoveItem={moveItem}
+          onRemoveItem={removeItem}
+        />
       )}
 
-      {/* Horas Extras e Custo da Hora Interna */}
       <div className="pt-4 border-t border-[#DEDEDB] grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label htmlFor="extra-hours" className="block text-xs font-semibold mb-1.5">

@@ -1,0 +1,84 @@
+# Conteúdo e Regras da Landing Page Oficial - Grity Studio
+# Zero hardcode nos componentes React: toda copy, links e e-mail comercial residem aqui.
+
+navigation:
+  - label: Soluções
+    href: "#solucoes"
+  - label: Método
+    href: "#metodo"
+  - label: Segmentos
+    href: "#segmentos"
+  - label: Contato
+    href: "#contato"
+
+hero:
+  eyebrow: Engenharia SaaS & Consultoria Estratégica
+  headline: Tecnologia sob medida e governança fiscal para empresas que querem escalar com margem.
+  subheadline: Construímos sistemas web, portais operacionais e plataformas SaaS, além de conduzir consultoria tributária, revisão fiscal de cadastros (IBS/CBS) e gestão orientada a resultado.
+  primaryCta: Falar com Comercial
+  secondaryCta: Explorar Soluções
+  loginCta: Área do Cliente e Equipe
+  highlights:
+    - value: "2 frentes"
+      label: "Dev SaaS + Consultoria Tributária e Gestão"
+    - value: "100% sob medida"
+      label: "Arquitetura adaptada à operação real"
+    - value: "Margem protegida"
+      label: "Governança de escopo, custos e prazos"
+
+solutionsSection:
+  eyebrow: O que fazemos
+  title: Duas frentes integradas para resolver tecnologia e rentabilidade
+  subtitle: Atuamos da engenharia de software à adequação fiscal da Reforma Tributária, com entregas claras, cronograma controlado e transparência de investimento.
+  pillars:
+    - id: dev_saas
+      badge: Frente 01 - Engenharia Digital
+      title: Desenvolvimento SaaS & Sistemas Web
+      summary: Portais sob medida, automações operacionais, integrações ERP e produtos digitais desenhados para escala com sustentação em nuvem.
+      deliverables:
+        - Arquitetura escalável e autenticação segura com isolamento por empresa
+        - Fluxos operacionais sob medida (pedidos, estoque, financeiro, CRM e APIs)
+        - Acompanhamento de entregas por marcos, Kanban, Gantt e controle de horas
+        - Sustentação mensal com monitoramento, backups e evolução contínua
+    - id: consultoria
+      badge: Frente 02 - Tributário & Gestão
+      title: Consultoria Tributária, Cadastro de Produtos & Gestão
+      summary: Preparação completa para a Reforma Tributária (IBS/CBS), saneamento fiscal de itens no ERP e planejamento tributário com foco em margem líquida.
+      deliverables:
+        - Revisão e parametrização fiscal completa (NCM, CFOP, CST, CNAE e serviços)
+        - Apuração assistida IBS/CBS, conciliação DF-e x ERP e adequação sistêmica
+        - Diagnóstico de impacto da Reforma Tributária e créditos de transição
+        - Planejamento tributário, holding, sucessão patrimonial e revisão contratual
+
+methodSection:
+  eyebrow: Como trabalhamos
+  title: Do diagnóstico à operação assistida, sem caixas-pretas
+  subtitle: Cada projeto nasce com escopo transparente, orçamento rastreável e acompanhamento contínuo de entregas e custos.
+
+differentialsSection:
+  eyebrow: Governança Grity Studio
+  title: Por que empresas escolhem a Grity Studio
+  items:
+    - title: Escopo dinâmico e transparente
+      description: Cada atividade é estimada por fase e vinculada ao cronograma real, sem surpresas de orçamento.
+    - title: Visão integrada de prazos e custos
+      description: Acompanhamento unificado em lista, quadro Kanban e gráfico Gantt com controle de horas e custos por cliente.
+    - title: Domínio técnico e fiscal no mesmo time
+      description: Conectamos regras tributárias e de negócio diretamente na engenharia do sistema e nos parâmetros do ERP.
+
+segmentsSection:
+  eyebrow: Experiência Multissetorial
+  title: Segmentos atendidos pela Grity Studio
+  subtitle: Processos e arquiteturas adaptadas às exigências operacionais e fiscais de cada setor.
+
+contact:
+  eyebrow: Contato Comercial
+  title: Vamos desenhar seu próximo projeto ou diagnóstico tributário?
+  subtitle: Envie uma mensagem direta para nosso e-mail comercial descrevendo seu objetivo. Respondemos com agenda para diagnóstico inicial.
+  email: gritystudio@gmail.com
+  defaultSubject: "Contato Comercial - Grity Studio"
+  defaultBody: "Olá equipe Grity Studio,\n\nGostaria de conversar sobre:\n- Frente de interesse (Dev SaaS ou Consultoria):\n- Empresa / Segmento:\n- Principal desafio atual:\n"
+  ctaLabel: Enviar E-mail Comercial
+  copyEmailLabel: Copiar E-mail
+  portalHint: Já é cliente ou membro da equipe? Acesse a plataforma interna.
+  portalCta: Entrar na Plataforma

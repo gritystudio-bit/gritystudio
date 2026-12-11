@@ -1,0 +1,100 @@
+# Regras de Negócio do Módulo de Projetos - Grity Studio
+# Evita hardcode de status, colunas Kanban, prioridades, categorias de custo e alertas.
+
+defaults:
+  codePrefix: PRJ
+  durationDays: 30
+  taskDurationDays: 7
+  hourlyCostRate: 120
+  defaultPhase: "Fase 1 - Planejamento"
+  ganttZoom: week
+
+projectStatuses:
+  - id: planning
+    label: Planejamento
+    badgeClass: "bg-neutral-100 text-neutral-700 border-neutral-200"
+  - id: active
+    label: Em Execução
+    badgeClass: "bg-[#FFF3E8] text-[#B85400] border-[#FF7A00]/30"
+  - id: paused
+    label: Pausado
+    badgeClass: "bg-amber-50 text-amber-800 border-amber-200"
+  - id: completed
+    label: Concluído
+    badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200"
+  - id: cancelled
+    label: Cancelado
+    badgeClass: "bg-red-50 text-red-700 border-red-200"
+
+kanbanColumns:
+  - id: backlog
+    label: Backlog
+    accentColor: "#6E6E6E"
+  - id: todo
+    label: A Fazer
+    accentColor: "#171717"
+  - id: in_progress
+    label: Em Andamento
+    accentColor: "#FF7A00"
+  - id: review
+    label: Em Revisão
+    accentColor: "#2563EB"
+  - id: done
+    label: Concluído
+    accentColor: "#15803D"
+  - id: blocked
+    label: Bloqueado
+    accentColor: "#DC2626"
+
+taskPriorities:
+  - id: low
+    label: Baixa
+    badgeClass: "bg-neutral-100 text-neutral-600"
+  - id: medium
+    label: Média
+    badgeClass: "bg-sky-50 text-sky-700"
+  - id: high
+    label: Alta
+    badgeClass: "bg-[#FFF3E8] text-[#C25A00]"
+  - id: urgent
+    label: Urgente
+    badgeClass: "bg-red-50 text-red-700"
+
+costTypes:
+  - id: actual
+    label: Realizado
+  - id: planned
+    label: Planejado
+
+costCategories:
+  - id: labor
+    label: Mão de Obra / Horas
+  - id: infra
+    label: Infraestrutura / Nuvem
+  - id: software_license
+    label: Licenças e Ferramentas
+  - id: third_party
+    label: Serviços de Terceiros
+  - id: tax
+    label: Impostos e Taxas
+  - id: operational
+    label: Despesas Operacionais
+  - id: other
+    label: Outros Custos
+
+ganttScales:
+  - id: day
+    label: Dia
+    columnWidthPx: 38
+  - id: week
+    label: Semana
+    columnWidthPx: 112
+  - id: month
+    label: Mês
+    columnWidthPx: 180
+
+healthThresholds:
+  budgetWarningRatio: 0.85
+  budgetCriticalRatio: 1.0
+  marginHealthyPct: 25
+  marginWarningPct: 12

@@ -6,6 +6,8 @@ export function formatBRL(value: number): string {
   });
 }
 
+export const formatCurrency = formatBRL;
+
 export function formatPercent(value: number, decimals = 1): string {
   const safe = Number.isFinite(value) ? value : 0;
   return `${safe.toFixed(decimals)}%`;
@@ -41,7 +43,7 @@ export function formatDateShortPtBR(isoDateTime: string): string {
   });
 }
 
-export function generateDocumentCode(prefix: 'GRT' | 'CTR'): string {
+export function generateDocumentCode(prefix: string): string {
   const year = new Date().getFullYear();
   const suffix = String(Math.floor(100 + Math.random() * 900));
   const stamp = String(Date.now()).slice(-3);

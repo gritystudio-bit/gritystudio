@@ -1,9 +1,13 @@
 import { useState, type FormEvent } from 'react';
-import { Lock, Mail, ShieldCheck, LogIn } from 'lucide-react';
+import { ArrowLeft, Lock, Mail, ShieldCheck, LogIn } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { BrandLogo } from './BrandLogo';
 
-export function AuthScreen() {
+interface AuthScreenProps {
+  onBackToSite?: () => void;
+}
+
+export function AuthScreen({ onBackToSite }: AuthScreenProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -42,10 +46,10 @@ export function AuthScreen() {
         <div className="flex flex-col items-center text-center mb-8">
           <BrandLogo variant="dark" className="h-14 w-auto mb-5" />
           <span className="text-[11px] font-display font-extrabold tracking-[2.4px] uppercase text-[#FF7A00]">
-            Suíte Comercial SaaS
+            Plataforma Grity Studio
           </span>
           <h1 className="text-2xl font-display font-extrabold tracking-tight mt-2">
-            Precificação, Propostas &amp; Contratos
+            Comercial, Contratos &amp; Projetos
           </h1>
           <p className="text-sm text-neutral-400 mt-2">
             Acesso restrito à equipe e convidados autorizados da Grity Studio.
@@ -109,7 +113,7 @@ export function AuthScreen() {
               className="w-full bg-[#FF7A00] hover:bg-[#E56900] disabled:opacity-60 text-white font-display font-bold text-sm py-3 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
             >
               <LogIn className="w-4 h-4" />
-              {loading ? 'Entrando...' : 'Acessar Suíte Comercial'}
+              {loading ? 'Entrando...' : 'Acessar Plataforma'}
             </button>
           </form>
 
@@ -121,6 +125,19 @@ export function AuthScreen() {
             </span>
           </div>
         </div>
+
+        {onBackToSite && (
+          <div className="mt-5 text-center">
+            <button
+              type="button"
+              onClick={onBackToSite}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-400 hover:text-[#FF7A00] transition cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Voltar para a página institucional
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
